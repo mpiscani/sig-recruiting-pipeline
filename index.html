@@ -1,0 +1,1501 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SIG — Recruiting Pipeline — Week over Week</title>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #FFFFFF;
+  --surface: #F5F6F8;
+  --surface-2: #EBF0F5;
+  --surface-3: #E0E6ED;
+  --border: #D0D7E0;
+  --text: #1A2A3A;
+  --text-muted: #5E7084;
+  --accent: #0F2B46;
+  --accent-dim: rgba(15,43,70,0.08);
+  --gold: #5ABADD;
+  --gold-dim: rgba(90,186,221,0.10);
+  --green: #2E7D4F;
+  --green-bg: rgba(46,125,79,0.08);
+  --red: #C0392B;
+  --red-bg: rgba(192,57,43,0.08);
+  --amber: #8A94A6;
+  --amber-bg: rgba(138,148,166,0.08);
+}
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'Roboto',sans-serif; background:var(--bg); color:var(--text); min-height:100vh; padding:2rem; line-height:1.5; }
+.header { display:flex; align-items:center; justify-content:space-between; margin-bottom:1.5rem; flex-wrap:wrap; gap:1rem; }
+.header h1 { font-size:1.75rem; font-weight:700; letter-spacing:-0.02em; color:var(--accent); }
+.header-right { display:flex; align-items:center; gap:0.75rem; flex-wrap:wrap; }
+
+/* Week selector */
+.week-selector { display:flex; align-items:center; gap:0.5rem; background:var(--surface); padding:0.5rem 0.85rem; border-radius:8px; border:1px solid var(--border); font-size:0.8rem; color:var(--text-muted); }
+.week-selector label { font-weight:500; white-space:nowrap; }
+.week-select { font-family:'Roboto',sans-serif; font-size:0.78rem; padding:0.3rem 0.5rem; border:1px solid var(--border); border-radius:5px; background:var(--bg); color:var(--accent); font-weight:600; cursor:pointer; }
+.week-select:focus { outline:none; border-color:var(--gold); }
+.week-arrow { color:var(--gold); font-weight:700; font-size:0.9rem; margin:0 0.15rem; }
+
+.btn-export { padding:0.5rem 1.2rem; font-size:0.78rem; font-weight:700; font-family:'Roboto',sans-serif; border:2px solid var(--gold); border-radius:8px; cursor:pointer; background:var(--gold-dim); color:#1A8BB5; transition:all 0.2s; white-space:nowrap; }
+.btn-export:hover { background:var(--gold); color:#fff; }
+.btn-manage { padding:0.5rem 1.2rem; font-size:0.78rem; font-weight:700; font-family:'Roboto',sans-serif; border:2px solid var(--accent); border-radius:8px; cursor:pointer; background:var(--accent-dim); color:var(--accent); transition:all 0.2s; white-space:nowrap; }
+.btn-manage:hover { background:var(--accent); color:#fff; }
+
+/* View toggle & panels */
+.view-toggle { display:flex; gap:0; margin-bottom:2rem; background:var(--surface); border-radius:10px; border:1px solid var(--border); overflow:hidden; width:fit-content; }
+.view-btn { padding:0.7rem 1.8rem; font-size:0.82rem; font-weight:500; font-family:'Roboto',sans-serif; cursor:pointer; color:var(--text-muted); background:transparent; border:none; transition:all 0.2s; letter-spacing:0.02em; }
+.view-btn.active { background:var(--accent); color:#fff; font-weight:700; }
+.view-btn:hover:not(.active) { color:var(--text); background:var(--surface-2); }
+.view-panel { display:none; }
+.view-panel.active { display:block; }
+
+/* KPI */
+.kpi-row { display:grid; grid-template-columns:repeat(auto-fit,minmax(165px,1fr)); gap:0.75rem; margin-bottom:2rem; }
+.kpi-card { background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:1.1rem; position:relative; overflow:hidden; }
+.kpi-card::before { content:''; position:absolute; top:0; left:0; right:0; height:3px; border-radius:10px 10px 0 0; }
+.kpi-card.up::before { background:var(--gold); }
+.kpi-card.down::before { background:var(--red); }
+.kpi-card.flat::before { background:var(--amber); }
+.kpi-label { font-size:0.65rem; text-transform:uppercase; letter-spacing:0.08em; color:var(--text-muted); margin-bottom:0.5rem; font-weight:500; }
+.kpi-value { font-size:1.75rem; font-weight:700; letter-spacing:-0.02em; }
+.kpi-change { display:inline-flex; align-items:center; gap:3px; font-size:0.72rem; font-weight:700; padding:2px 7px; border-radius:5px; margin-left:0.4rem; vertical-align:middle; }
+.kpi-change.up { background:var(--green-bg); color:var(--green); }
+.kpi-change.down { background:var(--red-bg); color:var(--red); }
+.kpi-change.flat { background:var(--amber-bg); color:var(--amber); }
+.kpi-sub { font-size:0.7rem; color:var(--text-muted); margin-top:0.25rem; }
+
+.section-title { font-size:1.1rem; font-weight:700; margin-bottom:1rem; padding-bottom:0.5rem; border-bottom:2px solid var(--gold); letter-spacing:-0.01em; color:var(--accent); }
+.funnel-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); gap:0.6rem; margin-bottom:2rem; }
+.funnel-stage { background:var(--surface); border:1px solid var(--border); border-radius:8px; padding:0.9rem 0.7rem; text-align:center; }
+.stage-name { font-size:0.62rem; text-transform:uppercase; letter-spacing:0.06em; color:var(--text-muted); font-weight:500; margin-bottom:0.5rem; }
+.stage-values { display:flex; align-items:baseline; justify-content:center; gap:0.4rem; }
+.stage-lw { font-size:0.8rem; color:var(--text-muted); text-decoration:line-through; }
+.stage-tw { font-size:1.5rem; font-weight:700; }
+.stage-delta { font-size:0.65rem; font-weight:700; padding:2px 5px; border-radius:4px; margin-top:0.3rem; display:inline-block; }
+.stage-delta.up { background:var(--green-bg); color:var(--green); }
+.stage-delta.down { background:var(--red-bg); color:var(--red); }
+.stage-delta.flat { background:var(--amber-bg); color:var(--amber); }
+
+.filter-row { display:flex; flex-wrap:wrap; gap:0.4rem; margin-bottom:1.5rem; }
+.filter-pill { padding:0.45rem 1rem; border-radius:20px; font-size:0.72rem; font-weight:500; font-family:'Roboto',sans-serif; cursor:pointer; color:var(--text-muted); background:var(--surface); border:1px solid var(--border); transition:all 0.2s; }
+.filter-pill.active { background:var(--gold-dim); color:#1A8BB5; border-color:var(--gold); font-weight:700; }
+.filter-pill:hover:not(.active) { border-color:var(--text-muted); color:var(--text); }
+
+.table-wrap { overflow-x:auto; border-radius:8px; border:1px solid var(--border); margin-bottom:2rem; }
+table { width:100%; border-collapse:collapse; font-size:0.78rem; }
+thead th { background:var(--accent); padding:0.7rem 0.8rem; text-align:left; font-size:0.62rem; text-transform:uppercase; letter-spacing:0.06em; color:#FFFFFF; font-weight:500; white-space:nowrap; position:sticky; top:0; z-index:1; }
+tbody td { padding:0.6rem 0.8rem; border-top:1px solid var(--border); white-space:nowrap; }
+tbody tr { background:var(--surface); transition:background 0.15s; }
+tbody tr:hover { background:var(--surface-2); }
+td.num { text-align:right; font-variant-numeric:tabular-nums; }
+th.num { text-align:right; }
+.delta { font-size:0.66rem; font-weight:700; margin-left:5px; }
+.delta.up { color:var(--green); } .delta.down { color:var(--red); } .delta.flat { color:var(--text-muted); }
+tr.summary-row td { background:var(--surface-2); font-weight:700; border-top:2px solid var(--border); }
+
+/* Call Metrics */
+.call-metrics-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:1.25rem; }
+.recruiter-card { background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:1.25rem; }
+.recruiter-card-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:1rem; padding-bottom:0.75rem; border-bottom:2px solid var(--gold); }
+.recruiter-card-name { font-size:1rem; font-weight:700; color:var(--accent); }
+.recruiter-card-total { font-size:0.72rem; font-weight:700; color:var(--gold); background:var(--gold-dim); padding:3px 10px; border-radius:12px; }
+.metric-rows { display:flex; flex-direction:column; gap:0.5rem; }
+.metric-row { display:grid; grid-template-columns:1fr 80px 80px; align-items:center; gap:0.5rem; }
+.metric-row.header-row { font-size:0.6rem; text-transform:uppercase; letter-spacing:0.06em; color:var(--text-muted); font-weight:500; padding-bottom:0.25rem; border-bottom:1px solid var(--border); }
+.metric-label { font-size:0.78rem; color:var(--text); font-weight:500; }
+.metric-input { width:100%; padding:0.4rem 0.5rem; font-size:0.82rem; font-family:'Roboto',sans-serif; font-weight:500; color:var(--text); background:var(--bg); border:1px solid var(--border); border-radius:6px; text-align:center; -moz-appearance:textfield; }
+.metric-input::-webkit-outer-spin-button,.metric-input::-webkit-inner-spin-button { -webkit-appearance:none; margin:0; }
+.metric-input:focus { outline:none; border-color:var(--gold); box-shadow:0 0 0 2px var(--gold-dim); }
+.metric-value-display { font-size:0.82rem; font-weight:700; text-align:center; color:var(--text); font-variant-numeric:tabular-nums; }
+.call-summary-bar { display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); gap:0.6rem; margin-bottom:1.5rem; }
+.call-summary-item { background:var(--surface); border:1px solid var(--border); border-radius:8px; padding:0.8rem; text-align:center; }
+.call-summary-item .cs-label { font-size:0.6rem; text-transform:uppercase; letter-spacing:0.06em; color:var(--text-muted); font-weight:500; margin-bottom:0.3rem; }
+.call-summary-item .cs-values { display:flex; align-items:baseline; justify-content:center; gap:0.4rem; }
+.call-summary-item .cs-lw { font-size:0.78rem; color:var(--text-muted); text-decoration:line-through; }
+.call-summary-item .cs-tw { font-size:1.3rem; font-weight:700; color:var(--text); }
+.call-summary-item .cs-delta { font-size:0.62rem; font-weight:700; padding:2px 5px; border-radius:4px; margin-top:0.2rem; display:inline-block; }
+.call-summary-item .cs-delta.up { background:var(--green-bg); color:var(--green); }
+.call-summary-item .cs-delta.down { background:var(--red-bg); color:var(--red); }
+.call-summary-item .cs-delta.flat { background:var(--amber-bg); color:var(--amber); }
+.btn-row { display:flex; gap:0.5rem; margin-top:0.75rem; }
+.btn-save { padding:0.5rem 1.2rem; font-size:0.75rem; font-weight:700; font-family:'Roboto',sans-serif; border:none; border-radius:6px; cursor:pointer; background:var(--accent); color:#fff; transition:opacity 0.2s; }
+.btn-save:hover { opacity:0.85; }
+.btn-clear { padding:0.5rem 1.2rem; font-size:0.75rem; font-weight:500; font-family:'Roboto',sans-serif; border:1px solid var(--border); border-radius:6px; cursor:pointer; background:var(--bg); color:var(--text-muted); transition:all 0.2s; }
+.btn-clear:hover { border-color:var(--red); color:var(--red); }
+.btn-remove { background:none; border:none; color:var(--border); font-size:0.85rem; cursor:pointer; padding:0.2rem 0.4rem; border-radius:4px; transition:all 0.15s; }
+.btn-remove:hover { color:var(--red); background:var(--red-bg); }
+.save-msg { font-size:0.72rem; color:var(--green); font-weight:500; margin-left:0.5rem; opacity:0; transition:opacity 0.3s; align-self:center; }
+.save-msg.show { opacity:1; }
+
+/* Weekly Summary */
+.weekly-summary { margin-bottom:1rem; }
+.summary-card { background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:1.25rem; position:relative; overflow:hidden; }
+.summary-card::before { content:''; position:absolute; top:0; left:0; right:0; height:3px; border-radius:10px 10px 0 0; }
+.summary-card.highlights::before { background:var(--green); }
+.summary-card.opportunities::before { background:var(--gold); }
+.summary-card-title { font-size:0.85rem; font-weight:700; color:var(--accent); margin-bottom:0.75rem; display:flex; align-items:center; gap:0.5rem; }
+.summary-card-title .icon { font-size:1rem; }
+.summary-list { list-style:none; padding:0; margin:0; display:flex; flex-direction:column; gap:0.5rem; }
+.summary-list li { font-size:0.78rem; color:var(--text); line-height:1.5; padding-left:1.1rem; position:relative; }
+.summary-list li::before { content:''; position:absolute; left:0; top:0.45rem; width:6px; height:6px; border-radius:50%; }
+.summary-card.highlights .summary-list li::before { background:var(--green); }
+.summary-card.opportunities .summary-list li::before { background:var(--gold); }
+.summary-list .metric { font-weight:700; font-variant-numeric:tabular-nums; }
+.summary-list .up { color:var(--green); } .summary-list .down { color:var(--red); } .summary-list .muted { color:var(--text-muted); font-size:0.72rem; }
+
+/* Data Manager Modal */
+.modal-overlay { display:none; position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(0,0,0,0.5); z-index:100; justify-content:center; align-items:center; }
+.modal-overlay.show { display:flex; }
+.modal { background:var(--bg); border-radius:12px; padding:2rem; max-width:700px; width:90%; max-height:85vh; overflow-y:auto; box-shadow:0 20px 60px rgba(0,0,0,0.2); }
+.modal h2 { font-size:1.2rem; font-weight:700; color:var(--accent); margin-bottom:1rem; }
+.modal-tabs { display:flex; gap:0; margin-bottom:1.5rem; background:var(--surface); border-radius:8px; border:1px solid var(--border); overflow:hidden; }
+.modal-tab { padding:0.5rem 1.2rem; font-size:0.78rem; font-weight:500; font-family:'Roboto',sans-serif; cursor:pointer; color:var(--text-muted); background:transparent; border:none; }
+.modal-tab.active { background:var(--accent); color:#fff; font-weight:700; }
+.modal-panel { display:none; }
+.modal-panel.active { display:block; }
+.modal label { display:block; font-size:0.78rem; font-weight:600; color:var(--text); margin-bottom:0.4rem; }
+.modal input[type="text"] { width:100%; padding:0.5rem; font-family:'Roboto',sans-serif; font-size:0.82rem; border:1px solid var(--border); border-radius:6px; margin-bottom:1rem; }
+.modal textarea { width:100%; height:200px; padding:0.75rem; font-family:'Roboto Mono',monospace; font-size:0.72rem; border:1px solid var(--border); border-radius:6px; margin-bottom:0.75rem; resize:vertical; background:var(--surface); }
+.modal .help-text { font-size:0.7rem; color:var(--text-muted); margin-bottom:1rem; line-height:1.5; }
+.modal .btn-primary { padding:0.6rem 1.5rem; font-size:0.82rem; font-weight:700; font-family:'Roboto',sans-serif; border:none; border-radius:6px; cursor:pointer; background:var(--accent); color:#fff; }
+.modal .btn-secondary { padding:0.6rem 1.5rem; font-size:0.82rem; font-weight:500; font-family:'Roboto',sans-serif; border:1px solid var(--border); border-radius:6px; cursor:pointer; background:var(--bg); color:var(--text-muted); margin-left:0.5rem; }
+.modal .btn-danger { padding:0.4rem 0.8rem; font-size:0.7rem; font-weight:500; font-family:'Roboto',sans-serif; border:1px solid var(--red); border-radius:5px; cursor:pointer; background:var(--red-bg); color:var(--red); margin-left:0.5rem; }
+.week-list { display:flex; flex-direction:column; gap:0.5rem; }
+.week-list-item { display:flex; align-items:center; justify-content:space-between; padding:0.6rem 0.8rem; background:var(--surface); border:1px solid var(--border); border-radius:6px; font-size:0.78rem; }
+.week-list-item .wl-label { font-weight:600; color:var(--text); }
+.week-list-item .wl-count { font-size:0.7rem; color:var(--text-muted); }
+.modal-msg { font-size:0.78rem; padding:0.6rem; border-radius:6px; margin-bottom:1rem; display:none; }
+.modal-msg.success { display:block; background:var(--green-bg); color:var(--green); }
+.modal-msg.error { display:block; background:var(--red-bg); color:var(--red); }
+
+
+
+
+/* ─── Conversion Rates ─── */
+.conversion-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:0.6rem; margin-bottom:2rem; }
+.conv-card { background:var(--surface); border:1px solid var(--border); border-radius:8px; padding:0.85rem; text-align:center; }
+.conv-label { font-size:0.58rem; text-transform:uppercase; letter-spacing:0.06em; color:var(--text-muted); font-weight:500; margin-bottom:0.4rem; line-height:1.3; }
+.conv-rate { font-size:1.4rem; font-weight:700; color:var(--accent); }
+.conv-detail { font-size:0.65rem; color:var(--text-muted); margin-top:0.2rem; }
+.conv-bar-wrap { height:6px; background:var(--surface-2); border-radius:3px; margin-top:0.4rem; overflow:hidden; }
+.conv-bar-fill { height:100%; border-radius:3px; background:var(--gold); transition:width 0.5s ease; }
+
+@media (max-width:768px) { body{padding:1rem;} .header h1{font-size:1.3rem;} .call-metrics-grid{grid-template-columns:1fr;} .conversion-grid{grid-template-columns:repeat(auto-fit,minmax(120px,1fr));} }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>Recruiting Pipeline — Week over Week</h1>
+  <div class="header-right">
+    <div class="week-selector">
+      <label>Comparing</label>
+      <select class="week-select" id="lwSelect"></select>
+      <span class="week-arrow">→</span>
+      <select class="week-select" id="twSelect"></select>
+    </div>
+    <button class="btn-manage" id="manageBtn">+ Add / Manage Data</button>
+    <button class="btn-export" id="exportBtn">⬇ Export</button>
+  </div>
+</div>
+
+<div class="view-toggle">
+  <button class="view-btn active" data-view="recruiter">Per Recruiter</button>
+  <button class="view-btn" data-view="office">By Office</button>
+  <button class="view-btn" data-view="role">By Role</button>
+  <button class="view-btn" data-view="summary">Weekly Summary</button>
+  <button class="view-btn" data-view="offers">Offer by Name</button>
+  <button class="view-btn" data-view="hiring">Hiring & Attrition</button>
+  <button class="view-btn" data-view="goals">2026 Office Goals</button>
+</div>
+
+<div class="view-panel active" id="view-recruiter">
+  <div class="section-title">Filter by Recruiter</div>
+  <div class="filter-row" id="recruiterFilters"></div>
+  <div class="section-title">Call Metrics — Weekly Activity</div>
+  <div id="callSummaryBar" class="call-summary-bar"></div>
+  <div id="callMetricsGrid" class="call-metrics-grid"></div>
+  <div id="recruiterKPIs" style="margin-top:2rem"></div>
+  <div class="section-title">Pipeline Funnel</div>
+  <div class="funnel-grid" id="recruiterFunnel"></div>
+  <div class="section-title">Funnel Conversion Rates</div>
+  <div id="recruiterConversion"></div>
+  <div class="section-title">Stage Breakdown by Office</div>
+  <div class="table-wrap"><table id="recruiterOfficeTable"></table></div>
+  <div class="section-title">Stage Breakdown by Role</div>
+  <div class="table-wrap"><table id="recruiterRoleTable"></table></div>
+</div>
+
+<div class="view-panel" id="view-office">
+  <div class="section-title">Filter by Office</div>
+  <div class="filter-row" id="officeFilters"></div>
+  <div id="officeKPIs"></div>
+  <div class="section-title" style="margin-top:1.5rem">Pipeline Funnel</div>
+  <div class="funnel-grid" id="officeFunnel"></div>
+  <div class="section-title">Funnel Conversion Rates</div>
+  <div id="officeConversion"></div>
+  <div class="section-title">Stage Breakdown by Role</div>
+  <div class="table-wrap"><table id="officeTable"></table></div>
+</div>
+
+<div class="view-panel" id="view-role">
+  <div class="section-title">Filter by Role</div>
+  <div class="filter-row" id="roleFilters"></div>
+  <div id="roleKPIs"></div>
+  <div class="section-title" style="margin-top:1.5rem">Pipeline Funnel</div>
+  <div class="funnel-grid" id="roleFunnel"></div>
+  <div class="section-title">Funnel Conversion Rates</div>
+  <div id="roleConversion"></div>
+  <div class="section-title">Stage Breakdown by Office</div>
+  <div class="table-wrap"><table id="roleTable"></table></div>
+</div>
+
+<div class="view-panel" id="view-summary">
+  <div id="weeklySummary" class="weekly-summary"></div>
+</div>
+
+<div class="view-panel" id="view-offers">
+  <div class="section-title">Full-Time Offers</div>
+  <div id="ftOffersTable"></div>
+  <div style="margin:0.75rem 0"><button class="btn-save" onclick="addOfferRow('ft')">+ Add Full-Time Offer</button></div>
+  <div class="section-title" style="margin-top:2rem">Intern Offers</div>
+  <div id="internOffersTable"></div>
+  <div style="margin:0.75rem 0"><button class="btn-save" onclick="addOfferRow('intern')">+ Add Intern Offer</button></div>
+</div>
+
+<div class="view-panel" id="view-hiring">
+  <div id="hiringSummaryKPIs"></div>
+  <div class="section-title">Hires</div>
+  <div id="hiresTable"></div>
+  <div style="margin:0.75rem 0"><button class="btn-save" onclick="addHiringRow('hire')">+ Add Hire</button></div>
+  <div class="section-title" style="margin-top:2rem">Terminations</div>
+  <div id="termsTable"></div>
+  <div style="margin:0.75rem 0"><button class="btn-save" onclick="addHiringRow('term')">+ Add Termination</button></div>
+</div>
+
+<div class="view-panel" id="view-goals">
+  <div id="goalsContent"></div>
+</div>
+
+<!-- Data Manager Modal -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <h2>Manage Pipeline Data</h2>
+    <div class="modal-tabs">
+      <button class="modal-tab active" data-mtab="add">Add New Week</button>
+      <button class="modal-tab" data-mtab="history">Saved Weeks</button>
+    </div>
+    <div class="modal-panel active" id="mtab-add">
+      <div id="addMsg" class="modal-msg"></div>
+      <label>Week Label (e.g. "Mar 27, 2026")</label>
+      <input type="text" id="weekLabel" placeholder="Mar 27, 2026">
+      <label>Paste Pipeline Data</label>
+      <textarea id="pasteArea" placeholder="Paste rows from your pipeline report here. Each row should be tab-separated with columns: Job, Office, then the 7 stage numbers."></textarea>
+      <div class="help-text">
+        Copy rows directly from your Excel/Sheets pipeline report. The script expects tab-separated columns:<br>
+        <strong>Job &nbsp;|&nbsp; Office &nbsp;|&nbsp; App Review &nbsp;|&nbsp; Phone Screen &nbsp;|&nbsp; HM Screen &nbsp;|&nbsp; Exec Interview &nbsp;|&nbsp; PI Assess &nbsp;|&nbsp; In-Person &nbsp;|&nbsp; Offer</strong><br>
+        Or with Req ID and Department columns (they'll be auto-detected and skipped):<br>
+        <strong>Job &nbsp;|&nbsp; Req ID &nbsp;|&nbsp; Dept &nbsp;|&nbsp; Office &nbsp;|&nbsp; App Review &nbsp;|&nbsp; ... &nbsp;|&nbsp; Offer</strong>
+      </div>
+      <button class="btn-primary" id="addWeekBtn">Add This Week</button>
+      <button class="btn-secondary" id="closeModal">Cancel</button>
+    </div>
+    <div class="modal-panel" id="mtab-history">
+      <div id="histMsg" class="modal-msg"></div>
+      <div class="week-list" id="weekList"></div>
+      <div style="margin-top:1rem"><button class="btn-secondary" id="closeModal2">Close</button></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════════════
+// GOOGLE SHEETS CONFIGURATION
+// ═══════════════════════════════════════════════════════════════
+// To connect to Google Sheets: publish each tab as CSV and paste URLs below.
+// Leave as empty strings to use the hardcoded data instead.
+const SHEET_CONFIG = {
+  pipelineCSV: '',  // Paste your Pipeline Data published CSV URL here
+  callMetricsCSV: '',  // Paste your Call Metrics published CSV URL here
+};
+
+// ═══════════════════════════════════════════════════════════════
+// DATA LAYER — all weeks stored in weeklyData object
+// ═══════════════════════════════════════════════════════════════
+const stageLabels = ['App Review','Phone Screen','HM Screen','Exec Interview','PI Assess.','In-Person','Offer'];
+const fields = ['ar','ps','hm','ex','pi','ip','of'];
+
+// Historical weekly pipeline data
+const weeklyData = {
+  'Mar 13, 2026': {
+    pipeline: [
+      {level:"Capital Markets Advisor",market:"Atlanta",ar:0,ps:3,hm:0,ex:0,pi:0,ip:0,of:0},
+      {level:"Capital Markets Advisor",market:"Los Angeles",ar:0,ps:9,hm:2,ex:0,pi:0,ip:0,of:0},
+      {level:"Investment Sales Advisor",market:"Atlanta",ar:0,ps:5,hm:1,ex:0,pi:0,ip:2,of:3},
+      {level:"Investment Sales Advisor",market:"Austin",ar:0,ps:19,hm:0,ex:0,pi:0,ip:0,of:1},
+      {level:"Investment Sales Advisor",market:"Charleston",ar:0,ps:6,hm:4,ex:0,pi:0,ip:5,of:0},
+      {level:"Investment Sales Advisor",market:"Charlotte",ar:0,ps:8,hm:5,ex:0,pi:0,ip:1,of:0},
+      {level:"Investment Sales Advisor",market:"Chicago",ar:0,ps:3,hm:10,ex:0,pi:0,ip:0,of:0},
+      {level:"Investment Sales Advisor",market:"D.C.",ar:9,ps:0,hm:0,ex:0,pi:0,ip:0,of:0},
+      {level:"Investment Sales Advisor",market:"Fort Lauderdale",ar:0,ps:24,hm:4,ex:0,pi:0,ip:0,of:2},
+      {level:"Investment Sales Advisor",market:"Los Angeles",ar:0,ps:13,hm:3,ex:0,pi:0,ip:0,of:0},
+      {level:"Investment Sales Advisor",market:"Nashville",ar:0,ps:12,hm:0,ex:0,pi:0,ip:0,of:0},
+      {level:"Investment Sales Advisor",market:"Philadelphia",ar:0,ps:14,hm:1,ex:0,pi:0,ip:0,of:0},
+      {level:"Investment Sales Advisor",market:"Phoenix",ar:2,ps:5,hm:0,ex:0,pi:0,ip:0,of:0},
+      {level:"Investment Sales Advisor",market:"Orlando",ar:0,ps:2,hm:1,ex:0,pi:0,ip:0,of:3},
+      {level:"Senior Investment Sales Advisor",market:"Atlanta",ar:0,ps:1,hm:0,ex:0,pi:0,ip:3,of:0},
+      {level:"Senior Investment Sales Advisor",market:"Austin",ar:0,ps:11,hm:0,ex:0,pi:0,ip:0,of:0},
+      {level:"Senior Investment Sales Advisor",market:"Charleston",ar:0,ps:0,hm:1,ex:0,pi:0,ip:0,of:0},
+      {level:"Senior Investment Sales Advisor",market:"Charlotte",ar:0,ps:4,hm:1,ex:0,pi:0,ip:3,of:0},
+      {level:"Senior Investment Sales Advisor",market:"Chicago",ar:0,ps:3,hm:0,ex:0,pi:0,ip:2,of:0},
+      {level:"Senior Investment Sales Advisor",market:"D.C.",ar:4,ps:0,hm:0,ex:0,pi:0,ip:0,of:0},
+      {level:"Senior Investment Sales Advisor",market:"Fort Lauderdale",ar:0,ps:3,hm:0,ex:0,pi:0,ip:0,of:1},
+      {level:"Senior Investment Sales Advisor",market:"Los Angeles",ar:0,ps:7,hm:0,ex:0,pi:0,ip:0,of:0},
+      {level:"Senior Investment Sales Advisor",market:"Nashville",ar:0,ps:2,hm:1,ex:0,pi:0,ip:0,of:0},
+      {level:"Senior Investment Sales Advisor",market:"Philadelphia",ar:1,ps:8,hm:1,ex:0,pi:0,ip:4,of:0},
+      {level:"Senior Investment Sales Advisor",market:"Phoenix",ar:0,ps:5,hm:0,ex:0,pi:0,ip:0,of:0},
+      {level:"VP Investment Sales Advisor",market:"Atlanta",ar:0,ps:1,hm:1,ex:1,pi:0,ip:1,of:0},
+      {level:"VP Investment Sales Advisor",market:"Austin",ar:0,ps:6,hm:0,ex:0,pi:0,ip:0,of:0},
+      {level:"VP Investment Sales Advisor",market:"Charleston",ar:0,ps:2,hm:1,ex:0,pi:0,ip:0,of:0},
+      {level:"VP Investment Sales Advisor",market:"Charlotte",ar:0,ps:1,hm:1,ex:0,pi:0,ip:1,of:0},
+      {level:"VP Investment Sales Advisor",market:"Chicago",ar:0,ps:7,hm:8,ex:0,pi:0,ip:2,of:0},
+      {level:"VP Investment Sales Advisor",market:"Dallas",ar:3,ps:11,hm:5,ex:4,pi:0,ip:2,of:0},
+      {level:"VP Investment Sales Advisor",market:"D.C.",ar:5,ps:0,hm:0,ex:0,pi:0,ip:0,of:0},
+      {level:"VP Investment Sales Advisor",market:"Fort Lauderdale",ar:0,ps:5,hm:0,ex:0,pi:0,ip:0,of:0},
+      {level:"VP Investment Sales Advisor",market:"Los Angeles",ar:0,ps:13,hm:1,ex:0,pi:0,ip:0,of:0},
+      {level:"VP Investment Sales Advisor",market:"Nashville",ar:0,ps:5,hm:1,ex:0,pi:0,ip:0,of:0},
+      {level:"VP Investment Sales Advisor",market:"Philadelphia",ar:0,ps:5,hm:1,ex:0,pi:0,ip:6,of:0},
+      {level:"VP Investment Sales Advisor",market:"Phoenix",ar:0,ps:1,hm:0,ex:0,pi:0,ip:0,of:0},
+    ],
+    callMetrics: { Joe:{psIn:5,psOut:2,dials:0,linkedin:0,meetings:4}, Harper:{psIn:8,psOut:25,dials:124,linkedin:0,meetings:10}, Tyler:{psIn:5,psOut:14,dials:130,linkedin:0,meetings:10}, Michael:{psIn:9,psOut:23,dials:65,linkedin:40,meetings:10} }
+  },
+  'Mar 20, 2026': {
+    pipeline: [
+      {level:"Capital Markets Advisor",market:"Atlanta",ar:1,ps:3,hm:1,ex:0,pi:0,ip:0,of:0},
+      {level:"Capital Markets Advisor",market:"Los Angeles",ar:0,ps:8,hm:3,ex:0,pi:0,ip:0,of:0},
+      {level:"Investment Sales Advisor",market:"Atlanta",ar:0,ps:13,hm:1,ex:0,pi:0,ip:4,of:4},
+      {level:"Investment Sales Advisor",market:"Austin",ar:0,ps:7,hm:2,ex:0,pi:0,ip:2,of:1},
+      {level:"Investment Sales Advisor",market:"Charleston",ar:0,ps:6,hm:5,ex:0,pi:0,ip:7,of:0},
+      {level:"Investment Sales Advisor",market:"Charlotte",ar:0,ps:15,hm:8,ex:0,pi:0,ip:0,of:0},
+      {level:"Investment Sales Advisor",market:"Chicago",ar:0,ps:7,hm:10,ex:0,pi:0,ip:0,of:0},
+      {level:"Investment Sales Advisor",market:"D.C.",ar:12,ps:0,hm:0,ex:0,pi:0,ip:0,of:0},
+      {level:"Investment Sales Advisor",market:"Fort Lauderdale",ar:0,ps:15,hm:3,ex:0,pi:0,ip:1,of:3},
+      {level:"Investment Sales Advisor",market:"Los Angeles",ar:1,ps:6,hm:2,ex:0,pi:0,ip:0,of:0},
+      {level:"Investment Sales Advisor",market:"Nashville",ar:0,ps:16,hm:0,ex:0,pi:0,ip:0,of:0},
+      {level:"Investment Sales Advisor",market:"Philadelphia",ar:0,ps:1,hm:0,ex:0,pi:0,ip:0,of:0},
+      {level:"Investment Sales Advisor",market:"Phoenix",ar:3,ps:5,hm:0,ex:0,pi:0,ip:0,of:0},
+      {level:"Investment Sales Advisor",market:"Orlando",ar:0,ps:2,hm:1,ex:0,pi:0,ip:1,of:3},
+      {level:"Senior Investment Sales Advisor",market:"Atlanta",ar:0,ps:1,hm:0,ex:0,pi:0,ip:4,of:0},
+      {level:"Senior Investment Sales Advisor",market:"Austin",ar:0,ps:10,hm:1,ex:0,pi:0,ip:0,of:0},
+      {level:"Senior Investment Sales Advisor",market:"Charleston",ar:0,ps:0,hm:1,ex:0,pi:0,ip:0,of:0},
+      {level:"Senior Investment Sales Advisor",market:"Charlotte",ar:0,ps:7,hm:4,ex:0,pi:0,ip:5,of:0},
+      {level:"Senior Investment Sales Advisor",market:"Chicago",ar:0,ps:4,hm:2,ex:0,pi:0,ip:3,of:0},
+      {level:"Senior Investment Sales Advisor",market:"D.C.",ar:4,ps:0,hm:0,ex:0,pi:0,ip:0,of:0},
+      {level:"Senior Investment Sales Advisor",market:"Fort Lauderdale",ar:0,ps:2,hm:2,ex:0,pi:0,ip:0,of:0},
+      {level:"Senior Investment Sales Advisor",market:"Los Angeles",ar:0,ps:5,hm:1,ex:0,pi:0,ip:1,of:0},
+      {level:"Senior Investment Sales Advisor",market:"Nashville",ar:0,ps:2,hm:1,ex:0,pi:0,ip:0,of:0},
+      {level:"Senior Investment Sales Advisor",market:"Philadelphia",ar:0,ps:0,hm:3,ex:0,pi:0,ip:2,of:1},
+      {level:"Senior Investment Sales Advisor",market:"Phoenix",ar:0,ps:5,hm:1,ex:0,pi:0,ip:0,of:0},
+      {level:"VP Investment Sales Advisor",market:"Atlanta",ar:0,ps:1,hm:1,ex:1,pi:0,ip:1,of:0},
+      {level:"VP Investment Sales Advisor",market:"Austin",ar:0,ps:5,hm:1,ex:0,pi:0,ip:1,of:0},
+      {level:"VP Investment Sales Advisor",market:"Charleston",ar:0,ps:2,hm:1,ex:0,pi:0,ip:0,of:0},
+      {level:"VP Investment Sales Advisor",market:"Charlotte",ar:0,ps:1,hm:1,ex:0,pi:0,ip:2,of:1},
+      {level:"VP Investment Sales Advisor",market:"Chicago",ar:0,ps:7,hm:7,ex:0,pi:0,ip:4,of:0},
+      {level:"VP Investment Sales Advisor",market:"Dallas",ar:4,ps:12,hm:6,ex:4,pi:0,ip:2,of:0},
+      {level:"VP Investment Sales Advisor",market:"D.C.",ar:6,ps:0,hm:0,ex:0,pi:0,ip:0,of:0},
+      {level:"VP Investment Sales Advisor",market:"Fort Lauderdale",ar:0,ps:1,hm:0,ex:0,pi:0,ip:0,of:0},
+      {level:"VP Investment Sales Advisor",market:"Los Angeles",ar:0,ps:12,hm:1,ex:0,pi:0,ip:2,of:0},
+      {level:"VP Investment Sales Advisor",market:"Nashville",ar:0,ps:2,hm:7,ex:0,pi:0,ip:0,of:0},
+      {level:"VP Investment Sales Advisor",market:"Philadelphia",ar:0,ps:6,hm:1,ex:0,pi:0,ip:3,of:0},
+      {level:"VP Investment Sales Advisor",market:"Phoenix",ar:0,ps:1,hm:0,ex:0,pi:0,ip:0,of:0},
+    ],
+    callMetrics: { Joe:{psIn:4,psOut:8,dials:17,linkedin:4,meetings:12}, Harper:{psIn:6,psOut:19,dials:100,linkedin:27,meetings:11}, Tyler:{psIn:10,psOut:12,dials:175,linkedin:130,meetings:14}, Michael:{psIn:8,psOut:17,dials:80,linkedin:20,meetings:10} }
+  },
+  'Mar 27, 2026': {
+    pipeline: [
+      {level:"Capital Markets Advisor",market:"Atlanta",ar:0,ps:3,hm:1,ex:0,pi:0,ip:0,of:0},
+      {level:"Capital Markets Advisor",market:"Los Angeles",ar:0,ps:9,hm:4,ex:0,pi:0,ip:0,of:0},
+      {level:"Capital Markets Advisor",market:"Fort Lauderdale",ar:0,ps:3,hm:2,ex:0,pi:0,ip:0,of:0},
+      {level:"Investment Sales Advisor",market:"Atlanta",ar:0,ps:5,hm:0,ex:0,pi:0,ip:3,of:5},
+      {level:"Investment Sales Advisor",market:"Austin",ar:0,ps:7,hm:0,ex:0,pi:0,ip:3,of:1},
+      {level:"Investment Sales Advisor",market:"Charleston",ar:0,ps:9,hm:4,ex:0,pi:0,ip:5,of:3},
+      {level:"Investment Sales Advisor",market:"Charlotte",ar:1,ps:13,hm:11,ex:0,pi:1,ip:0,of:1},
+      {level:"Investment Sales Advisor",market:"Chicago",ar:0,ps:9,hm:9,ex:0,pi:0,ip:1,of:0},
+      {level:"Investment Sales Advisor",market:"D.C.",ar:13,ps:0,hm:0,ex:0,pi:0,ip:0,of:0},
+      {level:"Investment Sales Advisor",market:"Fort Lauderdale",ar:0,ps:12,hm:2,ex:0,pi:4,ip:0,of:3},
+      {level:"Investment Sales Advisor",market:"Los Angeles",ar:1,ps:8,hm:3,ex:0,pi:0,ip:1,of:0},
+      {level:"Investment Sales Advisor",market:"Nashville",ar:1,ps:19,hm:1,ex:0,pi:0,ip:0,of:0},
+      {level:"Investment Sales Advisor",market:"Philadelphia",ar:0,ps:2,hm:0,ex:0,pi:0,ip:0,of:0},
+      {level:"Investment Sales Advisor",market:"Phoenix",ar:1,ps:8,hm:0,ex:0,pi:0,ip:0,of:0},
+      {level:"Investment Sales Advisor",market:"Orlando",ar:0,ps:2,hm:1,ex:0,pi:0,ip:1,of:3},
+      {level:"Senior Investment Sales Advisor",market:"Atlanta",ar:0,ps:1,hm:0,ex:0,pi:0,ip:4,of:0},
+      {level:"Senior Investment Sales Advisor",market:"Austin",ar:0,ps:4,hm:2,ex:0,pi:0,ip:0,of:0},
+      {level:"Senior Investment Sales Advisor",market:"Charleston",ar:0,ps:1,hm:1,ex:0,pi:0,ip:0,of:0},
+      {level:"Senior Investment Sales Advisor",market:"Charlotte",ar:0,ps:8,hm:5,ex:0,pi:0,ip:5,of:0},
+      {level:"Senior Investment Sales Advisor",market:"Chicago",ar:0,ps:5,hm:2,ex:0,pi:0,ip:3,of:0},
+      {level:"Senior Investment Sales Advisor",market:"D.C.",ar:4,ps:0,hm:0,ex:0,pi:0,ip:0,of:0},
+      {level:"Senior Investment Sales Advisor",market:"Fort Lauderdale",ar:0,ps:2,hm:3,ex:0,pi:0,ip:0,of:0},
+      {level:"Senior Investment Sales Advisor",market:"Los Angeles",ar:0,ps:6,hm:1,ex:0,pi:0,ip:1,of:0},
+      {level:"Senior Investment Sales Advisor",market:"Nashville",ar:0,ps:3,hm:1,ex:0,pi:0,ip:0,of:0},
+      {level:"Senior Investment Sales Advisor",market:"Philadelphia",ar:0,ps:2,hm:3,ex:0,pi:0,ip:2,of:1},
+      {level:"Senior Investment Sales Advisor",market:"Phoenix",ar:0,ps:5,hm:1,ex:0,pi:0,ip:0,of:0},
+      {level:"VP Investment Sales Advisor",market:"Atlanta",ar:0,ps:0,hm:1,ex:1,pi:0,ip:0,of:0},
+      {level:"VP Investment Sales Advisor",market:"Austin",ar:0,ps:1,hm:1,ex:0,pi:0,ip:1,of:0},
+      {level:"VP Investment Sales Advisor",market:"Charleston",ar:0,ps:2,hm:1,ex:0,pi:0,ip:0,of:0},
+      {level:"VP Investment Sales Advisor",market:"Charlotte",ar:0,ps:1,hm:1,ex:0,pi:0,ip:2,of:1},
+      {level:"VP Investment Sales Advisor",market:"Chicago",ar:0,ps:7,hm:7,ex:0,pi:0,ip:3,of:0},
+      {level:"VP Investment Sales Advisor",market:"Dallas",ar:5,ps:13,hm:5,ex:4,pi:0,ip:3,of:0},
+      {level:"VP Investment Sales Advisor",market:"D.C.",ar:7,ps:0,hm:0,ex:0,pi:0,ip:0,of:0},
+      {level:"VP Investment Sales Advisor",market:"Fort Lauderdale",ar:0,ps:2,hm:0,ex:0,pi:0,ip:0,of:0},
+      {level:"VP Investment Sales Advisor",market:"Los Angeles",ar:0,ps:6,hm:3,ex:0,pi:0,ip:2,of:0},
+      {level:"VP Investment Sales Advisor",market:"Nashville",ar:1,ps:2,hm:5,ex:0,pi:0,ip:0,of:0},
+      {level:"VP Investment Sales Advisor",market:"Philadelphia",ar:0,ps:7,hm:1,ex:0,pi:0,ip:3,of:0},
+      {level:"VP Investment Sales Advisor",market:"Phoenix",ar:0,ps:1,hm:0,ex:0,pi:0,ip:0,of:0},
+    ],
+    callMetrics: {}
+  },
+  'Apr 9, 2026': {
+    pipeline: [
+      {level:"Capital Markets Advisor",market:"Atlanta",ar:0,ps:9,hm:1,ex:0,pi:0,ip:0,of:0},
+      {level:"Capital Markets Advisor",market:"Los Angeles",ar:0,ps:15,hm:5,ex:0,pi:0,ip:0,of:0},
+      {level:"Capital Markets Advisor",market:"Fort Lauderdale",ar:0,ps:19,hm:3,ex:0,pi:0,ip:0,of:0},
+      {level:"Investment Sales Advisor",market:"Atlanta",ar:0,ps:10,hm:1,ex:0,pi:0,ip:3,of:5},
+      {level:"Investment Sales Advisor",market:"Austin",ar:1,ps:15,hm:0,ex:0,pi:0,ip:3,of:3},
+      {level:"Investment Sales Advisor",market:"Charleston",ar:0,ps:15,hm:2,ex:0,pi:2,ip:3,of:3},
+      {level:"Investment Sales Advisor",market:"Charlotte",ar:0,ps:23,hm:8,ex:0,pi:1,ip:2,of:1},
+      {level:"Investment Sales Advisor",market:"Chicago",ar:0,ps:21,hm:12,ex:0,pi:0,ip:1,of:0},
+      {level:"Investment Sales Advisor",market:"D.C.",ar:0,ps:3,hm:0,ex:0,pi:0,ip:0,of:0},
+      {level:"Investment Sales Advisor",market:"Fort Lauderdale",ar:0,ps:18,hm:3,ex:0,pi:1,ip:0,of:5},
+      {level:"Investment Sales Advisor",market:"Los Angeles",ar:1,ps:6,hm:2,ex:0,pi:0,ip:1,of:0},
+      {level:"Investment Sales Advisor",market:"Nashville",ar:0,ps:15,hm:3,ex:0,pi:0,ip:1,of:0},
+      {level:"Investment Sales Advisor",market:"Philadelphia",ar:0,ps:2,hm:0,ex:0,pi:0,ip:0,of:0},
+      {level:"Investment Sales Advisor",market:"Phoenix",ar:1,ps:9,hm:0,ex:0,pi:0,ip:0,of:0},
+      {level:"Investment Sales Advisor",market:"Orlando",ar:0,ps:2,hm:0,ex:0,pi:0,ip:2,of:3},
+      {level:"Senior Investment Sales Advisor",market:"Atlanta",ar:0,ps:1,hm:0,ex:0,pi:0,ip:4,of:0},
+      {level:"Senior Investment Sales Advisor",market:"Austin",ar:0,ps:6,hm:2,ex:0,pi:0,ip:0,of:0},
+      {level:"Senior Investment Sales Advisor",market:"Charleston",ar:0,ps:2,hm:1,ex:0,pi:0,ip:0,of:0},
+      {level:"Senior Investment Sales Advisor",market:"Charlotte",ar:0,ps:8,hm:3,ex:0,pi:0,ip:5,of:1},
+      {level:"Senior Investment Sales Advisor",market:"Chicago",ar:0,ps:6,hm:2,ex:0,pi:0,ip:3,of:0},
+      {level:"Senior Investment Sales Advisor",market:"D.C.",ar:0,ps:0,hm:0,ex:0,pi:0,ip:0,of:0},
+      {level:"Senior Investment Sales Advisor",market:"Fort Lauderdale",ar:0,ps:2,hm:3,ex:0,pi:0,ip:0,of:0},
+      {level:"Senior Investment Sales Advisor",market:"Los Angeles",ar:0,ps:1,hm:1,ex:0,pi:0,ip:4,of:0},
+      {level:"Senior Investment Sales Advisor",market:"Nashville",ar:0,ps:2,hm:1,ex:0,pi:0,ip:0,of:0},
+      {level:"Senior Investment Sales Advisor",market:"Philadelphia",ar:0,ps:2,hm:4,ex:0,pi:0,ip:1,of:1},
+      {level:"Senior Investment Sales Advisor",market:"Phoenix",ar:1,ps:5,hm:1,ex:0,pi:0,ip:0,of:0},
+      {level:"VP Investment Sales Advisor",market:"Atlanta",ar:0,ps:0,hm:0,ex:1,pi:0,ip:1,of:0},
+      {level:"VP Investment Sales Advisor",market:"Austin",ar:0,ps:2,hm:1,ex:0,pi:0,ip:1,of:0},
+      {level:"VP Investment Sales Advisor",market:"Charleston",ar:0,ps:2,hm:1,ex:0,pi:0,ip:0,of:0},
+      {level:"VP Investment Sales Advisor",market:"Charlotte",ar:0,ps:1,hm:1,ex:0,pi:0,ip:2,of:1},
+      {level:"VP Investment Sales Advisor",market:"Chicago",ar:0,ps:7,hm:7,ex:0,pi:0,ip:3,of:0},
+      {level:"VP Investment Sales Advisor",market:"Dallas",ar:5,ps:14,hm:5,ex:4,pi:0,ip:3,of:0},
+      {level:"VP Investment Sales Advisor",market:"D.C.",ar:0,ps:0,hm:0,ex:0,pi:0,ip:0,of:0},
+      {level:"VP Investment Sales Advisor",market:"Fort Lauderdale",ar:0,ps:2,hm:0,ex:0,pi:0,ip:0,of:0},
+      {level:"VP Investment Sales Advisor",market:"Los Angeles",ar:1,ps:0,hm:3,ex:1,pi:0,ip:3,of:2},
+      {level:"VP Investment Sales Advisor",market:"Nashville",ar:0,ps:1,hm:4,ex:0,pi:0,ip:0,of:0},
+      {level:"VP Investment Sales Advisor",market:"Philadelphia",ar:0,ps:1,hm:2,ex:1,pi:0,ip:2,of:0},
+      {level:"VP Investment Sales Advisor",market:"Phoenix",ar:0,ps:1,hm:0,ex:0,pi:0,ip:0,of:0},
+    ],
+    callMetrics: {}
+  }
+};
+
+
+// Active comparison state
+let selectedLW = 'Mar 27, 2026';
+let selectedTW = 'Apr 9, 2026';
+
+function getWeekKeys() { return Object.keys(weeklyData); }
+function getLWRaw() { return weeklyData[selectedLW]?.pipeline || []; }
+function getTWRaw() { return weeklyData[selectedTW]?.pipeline || []; }
+function getLWCall() { return weeklyData[selectedLW]?.callMetrics || {}; }
+function getTWCall() { return weeklyData[selectedTW]?.callMetrics || {}; }
+
+// ═══════════════════════════════════════════════════════════════
+// WEEK SELECTOR
+// ═══════════════════════════════════════════════════════════════
+function buildWeekSelectors() {
+  const keys = getWeekKeys();
+  const lwSel = document.getElementById('lwSelect');
+  const twSel = document.getElementById('twSelect');
+  lwSel.innerHTML = ''; twSel.innerHTML = '';
+  keys.forEach(k => {
+    lwSel.innerHTML += `<option value="${k}" ${k===selectedLW?'selected':''}>${k}</option>`;
+    twSel.innerHTML += `<option value="${k}" ${k===selectedTW?'selected':''}>${k}</option>`;
+  });
+  lwSel.onchange = () => { selectedLW = lwSel.value; refreshAll(); };
+  twSel.onchange = () => { selectedTW = twSel.value; refreshAll(); };
+}
+
+// ═══════════════════════════════════════════════════════════════
+// CORE FUNCTIONS (same logic, now using getter functions)
+// ═══════════════════════════════════════════════════════════════
+function sumFields(arr) { return fields.map(f => arr.reduce((s,r) => s + r[f], 0)); }
+function totalOf(v) { return v.reduce((a,b) => a+b, 0); }
+function dc(d) { return d > 0 ? 'up' : d < 0 ? 'down' : 'flat'; }
+function dt(d) { return d > 0 ? '+'+d : d === 0 ? '—' : ''+d; }
+function da(d) { return d > 0 ? '▲' : d < 0 ? '▼' : ''; }
+
+const allRoles = ['VP Investment Sales Advisor','Senior Investment Sales Advisor','Investment Sales Advisor','Capital Markets Advisor'];
+function getAllMarkets() { return [...new Set(getLWRaw().concat(getTWRaw()).map(r=>r.market))].sort(); }
+
+const recruiterMap = {
+  'Harper': ['Philadelphia','Los Angeles','Austin','Phoenix','Dallas'],
+  'Joe': 'ALL',
+  'Tyler': ['Atlanta','Charlotte','Fort Lauderdale','Nashville','Orlando'],
+  'Michael': ['Chicago','Charleston','D.C.'],
+};
+const allRecruiters = ['Joe','Harper','Tyler','Michael'];
+
+function getRecruiterData(data, recruiter) {
+  if (recruiter === 'All') return data;
+  if (recruiterMap[recruiter] === 'ALL') return data;
+  const markets = recruiterMap[recruiter];
+  return data.filter(r => {
+    if (recruiter === 'Michael' && r.level === 'Capital Markets Advisor') return true;
+    return markets.includes(r.market);
+  });
+}
+
+function renderKPIs(container, lwVals, twVals, lwFiltered, twFiltered) {
+  const lwT = totalOf(lwVals), twT = totalOf(twVals), d = twT - lwT;
+  let html = '<div class="kpi-row">';
+  html += `<div class="kpi-card ${dc(d)}"><div class="kpi-label">Total Pipeline</div><div><span class="kpi-value">${twT}</span><span class="kpi-change ${dc(d)}">${da(d)} ${dt(d)}</span></div><div class="kpi-sub">from ${lwT}</div></div>`;
+  [0,1,2,3,5,6].forEach(i => {
+    const sd = twVals[i] - lwVals[i];
+    const spct = lwVals[i] > 0 ? ' ('+(sd>0?'+':'')+((sd/lwVals[i])*100).toFixed(0)+'%)' : '';
+    html += `<div class="kpi-card ${dc(sd)}"><div class="kpi-label">${stageLabels[i]}</div><div><span class="kpi-value">${twVals[i]}</span><span class="kpi-change ${dc(sd)}">${da(sd)} ${dt(sd)}</span></div><div class="kpi-sub">from ${lwVals[i]}${spct}</div></div>`;
+    if (i === 6 && lwFiltered && twFiltered) {
+      const vpLW = lwFiltered.filter(r => r.level === 'VP Investment Sales Advisor');
+      const vpTW = twFiltered.filter(r => r.level === 'VP Investment Sales Advisor');
+      const vpOfLW = vpLW.reduce((s,r) => s + r.of, 0);
+      const vpOfTW = vpTW.reduce((s,r) => s + r.of, 0);
+      const vd = vpOfTW - vpOfLW;
+      html += `<div class="kpi-card ${dc(vd)}" style="border-left:3px solid var(--gold)"><div class="kpi-label">VP Offers</div><div><span class="kpi-value">${vpOfTW}</span><span class="kpi-change ${dc(vd)}">${da(vd)} ${dt(vd)}</span></div><div class="kpi-sub">from ${vpOfLW}</div></div>`;
+    }
+  });
+  html += '</div>';
+  container.innerHTML = html;
+}
+
+function renderFunnel(container, lwVals, twVals) {
+  let html = '';
+  for (let i = 0; i < 7; i++) {
+    if (i === 4) continue;
+    const d = twVals[i] - lwVals[i];
+    html += `<div class="funnel-stage"><div class="stage-name">${stageLabels[i]}</div><div class="stage-values"><span class="stage-lw">${lwVals[i]}</span><span class="stage-tw">${twVals[i]}</span></div><div class="stage-delta ${dc(d)}">${da(d)} ${dt(d)}</div></div>`;
+  }
+  container.innerHTML = html;
+}
+
+function renderTable(tableEl, breakdownField, groups, lwData, twData) {
+  const header = breakdownField === 'market' ? 'Office' : 'Role';
+  let html = `<thead><tr><th>${header}</th>`;
+  stageLabels.forEach((s,i) => { if (i !== 4) html += `<th class="num">${s}</th>`; });
+  html += '<th class="num">Total</th><th class="num">Δ</th></tr></thead><tbody>';
+  let gLW = new Array(7).fill(0), gTW = new Array(7).fill(0);
+  groups.forEach(g => {
+    const lw = lwData.filter(r => r[breakdownField] === g);
+    const tw = twData.filter(r => r[breakdownField] === g);
+    const lwV = sumFields(lw), twV = sumFields(tw);
+    const lwT = totalOf(lwV), twT = totalOf(twV), d = twT - lwT;
+    lwV.forEach((v,i) => gLW[i] += v); twV.forEach((v,i) => gTW[i] += v);
+    html += `<tr><td style="font-weight:500">${g}</td>`;
+    for (let i = 0; i < 7; i++) { if (i === 4) continue; const sd = twV[i]-lwV[i]; html += `<td class="num">${twV[i]}<span class="delta ${dc(sd)}">${dt(sd)}</span></td>`; }
+    html += `<td class="num" style="font-weight:700">${twT}</td><td class="num"><span class="delta ${dc(d)}" style="font-weight:700">${da(d)} ${dt(d)}</span></td></tr>`;
+  });
+  const gLWT=totalOf(gLW),gTWT=totalOf(gTW),gD=gTWT-gLWT;
+  html += '<tr class="summary-row"><td>Total</td>';
+  for(let i=0;i<7;i++){if(i===4)continue;const sd=gTW[i]-gLW[i];html+=`<td class="num">${gTW[i]}<span class="delta ${dc(sd)}">${dt(sd)}</span></td>`;}
+  html += `<td class="num">${gTWT}</td><td class="num"><span class="delta ${dc(gD)}" style="font-weight:700">${da(gD)} ${dt(gD)}</span></td></tr></tbody>`;
+  tableEl.innerHTML = html;
+}
+
+// ─── VIEW RENDERERS ───
+let activeRole='All', activeOffice='All', activeRecruiter='All';
+
+function buildRoleFilters() {
+  const c=document.getElementById('roleFilters');
+  let html='<button class="filter-pill active" data-role="All">All Roles</button>';
+  allRoles.forEach(r=>{html+=`<button class="filter-pill" data-role="${r}">${r}</button>`;});
+  c.innerHTML=html;
+  c.querySelectorAll('.filter-pill').forEach(btn=>{btn.addEventListener('click',()=>{c.querySelectorAll('.filter-pill').forEach(b=>b.classList.remove('active'));btn.classList.add('active');activeRole=btn.dataset.role;renderRoleView();});});
+}
+function renderRoleView() {
+  const lwF=activeRole==='All'?getLWRaw():getLWRaw().filter(r=>r.level===activeRole);
+  const twF=activeRole==='All'?getTWRaw():getTWRaw().filter(r=>r.level===activeRole);
+  renderKPIs(document.getElementById('roleKPIs'),sumFields(lwF),sumFields(twF),lwF,twF);
+  renderFunnel(document.getElementById('roleFunnel'),sumFields(lwF),sumFields(twF));
+  renderConversion(document.getElementById('roleConversion'),sumFields(twF));
+  const markets=[...new Set(lwF.concat(twF).map(r=>r.market))].sort();
+  renderTable(document.getElementById('roleTable'),'market',markets,lwF,twF);
+}
+
+function buildOfficeFilters() {
+  const c=document.getElementById('officeFilters');
+  let html='<button class="filter-pill active" data-office="All">All Offices</button>';
+  getAllMarkets().forEach(m=>{html+=`<button class="filter-pill" data-office="${m}">${m}</button>`;});
+  c.innerHTML=html;
+  c.querySelectorAll('.filter-pill').forEach(btn=>{btn.addEventListener('click',()=>{c.querySelectorAll('.filter-pill').forEach(b=>b.classList.remove('active'));btn.classList.add('active');activeOffice=btn.dataset.office;renderOfficeView();});});
+}
+function renderOfficeView() {
+  const lwF=activeOffice==='All'?getLWRaw():getLWRaw().filter(r=>r.market===activeOffice);
+  const twF=activeOffice==='All'?getTWRaw():getTWRaw().filter(r=>r.market===activeOffice);
+  renderKPIs(document.getElementById('officeKPIs'),sumFields(lwF),sumFields(twF),lwF,twF);
+  renderFunnel(document.getElementById('officeFunnel'),sumFields(lwF),sumFields(twF));
+  renderConversion(document.getElementById('officeConversion'),sumFields(twF));
+  const roles=[...new Set(lwF.concat(twF).map(r=>r.level))].sort();
+  renderTable(document.getElementById('officeTable'),'level',roles,lwF,twF);
+}
+
+function buildRecruiterFilters() {
+  const c=document.getElementById('recruiterFilters');
+  let html='<button class="filter-pill active" data-recruiter="All">All Recruiters</button>';
+  allRecruiters.forEach(r=>{html+=`<button class="filter-pill" data-recruiter="${r}">${r}</button>`;});
+  c.innerHTML=html;
+  c.querySelectorAll('.filter-pill').forEach(btn=>{btn.addEventListener('click',()=>{c.querySelectorAll('.filter-pill').forEach(b=>b.classList.remove('active'));btn.classList.add('active');activeRecruiter=btn.dataset.recruiter;renderRecruiterView();});});
+}
+function renderRecruiterView() {
+  const lwF=getRecruiterData(getLWRaw(),activeRecruiter);
+  const twF=getRecruiterData(getTWRaw(),activeRecruiter);
+  renderKPIs(document.getElementById('recruiterKPIs'),sumFields(lwF),sumFields(twF),lwF,twF);
+  renderFunnel(document.getElementById('recruiterFunnel'),sumFields(lwF),sumFields(twF));
+  renderConversion(document.getElementById('recruiterConversion'),sumFields(twF));
+  const markets=[...new Set(lwF.concat(twF).map(r=>r.market))].sort();
+  renderTable(document.getElementById('recruiterOfficeTable'),'market',markets,lwF,twF);
+  const roles=[...new Set(lwF.concat(twF).map(r=>r.level))].sort();
+  renderTable(document.getElementById('recruiterRoleTable'),'level',roles,lwF,twF);
+  renderCallMetrics();
+}
+
+// ─── CALL METRICS ───
+const callMetricLabels=['Phone Screen Inbound','Phone Screen Outbound','Dials','LinkedIn','Meetings Set'];
+const callMetricKeys=['psIn','psOut','dials','linkedin','meetings'];
+
+function renderCallSummary() {
+  const container=document.getElementById('callSummaryBar');
+  const recruitersToShow=activeRecruiter==='All'?allRecruiters:[activeRecruiter];
+  const lwCall=getLWCall(),twCall=getTWCall();
+  const lwTotals={},twTotals={};
+  callMetricKeys.forEach(k=>{lwTotals[k]=0;twTotals[k]=0;});
+  recruitersToShow.forEach(r=>{callMetricKeys.forEach(k=>{lwTotals[k]+=(lwCall[r]||{})[k]||0;twTotals[k]+=(twCall[r]||{})[k]||0;});});
+  let html='';
+  callMetricKeys.forEach((k,i)=>{const lw=lwTotals[k],tw=twTotals[k],d=tw-lw;html+=`<div class="call-summary-item"><div class="cs-label">${callMetricLabels[i]}</div><div class="cs-values"><span class="cs-lw">${lw}</span><span class="cs-tw">${tw}</span></div><div class="cs-delta ${dc(d)}">${da(d)} ${dt(d)}</div></div>`;});
+  const lwG=callMetricKeys.reduce((s,k)=>s+(lwTotals[k]||0),0),twG=callMetricKeys.reduce((s,k)=>s+(twTotals[k]||0),0),gd=twG-lwG;
+  html+=`<div class="call-summary-item"><div class="cs-label">Total Activity</div><div class="cs-values"><span class="cs-lw">${lwG}</span><span class="cs-tw">${twG}</span></div><div class="cs-delta ${dc(gd)}">${da(gd)} ${dt(gd)}</div></div>`;
+  container.innerHTML=html;
+}
+
+function renderCallMetrics() {
+  renderCallSummary();
+  const container=document.getElementById('callMetricsGrid');
+  const recruitersToShow=activeRecruiter==='All'?allRecruiters:[activeRecruiter];
+  const lwCall=getLWCall(),twCall=getTWCall();
+  let html='';
+  recruitersToShow.forEach(name=>{
+    const lw=lwCall[name]||{},tw=twCall[name]||{};
+    const twTotal=callMetricKeys.reduce((s,k)=>s+((tw[k])||0),0);
+    html+=`<div class="recruiter-card" data-recruiter-card="${name}"><div class="recruiter-card-header"><div class="recruiter-card-name">${name}</div><div class="recruiter-card-total">Activity: <span id="cm-total-${name}">${twTotal}</span></div></div><div class="metric-rows"><div class="metric-row header-row"><div>Metric</div><div style="text-align:center">${selectedLW.split(',')[0]}</div><div style="text-align:center">${selectedTW.split(',')[0]}</div></div>`;
+    callMetricKeys.forEach((k,i)=>{
+      const lwVal=(lw[k])||0,twVal=(tw[k])||0;
+      html+=`<div class="metric-row"><div class="metric-label">${callMetricLabels[i]}</div><div class="metric-value-display">${lwVal}</div><div><input type="number" class="metric-input" style="width:70px" value="${twVal}" onchange="updateCallMetric('${name}','${k}',this.value)"></div></div>`;
+    });
+    html+=`</div></div>`;
+  });
+
+  container.innerHTML=html;
+}
+
+function updateCallMetric(recruiter, key, value) {
+  const val = parseInt(value) || 0;
+  // Ensure callMetrics exists for this week
+  if (!weeklyData[selectedTW].callMetrics) weeklyData[selectedTW].callMetrics = {};
+  if (!weeklyData[selectedTW].callMetrics[recruiter]) weeklyData[selectedTW].callMetrics[recruiter] = {};
+  weeklyData[selectedTW].callMetrics[recruiter][key] = val;
+
+  // Update the total for this recruiter's card
+  const tw = weeklyData[selectedTW].callMetrics[recruiter];
+  const total = callMetricKeys.reduce((s,k) => s + (tw[k]||0), 0);
+  const totEl = document.getElementById('cm-total-' + recruiter);
+  if (totEl) totEl.textContent = total;
+
+  // Refresh summary bar
+  renderCallSummary();
+}
+
+// ═══════════════════════════════════════════════════════════════
+// FUNNEL CONVERSION RATES
+// ═══════════════════════════════════════════════════════════════
+function renderConversion(container, twVals) {
+  const convPairs = [
+    { label: 'Pipeline → Offer', from: totalOf(twVals), to: twVals[6] },
+    { label: 'Phone Screen → HM Screen', from: twVals[1], to: twVals[2] },
+    { label: 'HM Screen → In-Person', from: twVals[2], to: twVals[5] },
+    { label: 'In-Person → Offer', from: twVals[5], to: twVals[6] },
+    { label: 'Phone Screen → Offer', from: twVals[1], to: twVals[6] },
+  ];
+  let html = '<div class="conversion-grid">';
+  convPairs.forEach(p => {
+    const rate = p.from > 0 ? ((p.to / p.from) * 100).toFixed(1) : '0.0';
+    html += `<div class="conv-card"><div class="conv-label">${p.label}</div><div class="conv-rate">${rate}%</div><div class="conv-detail">${p.to} of ${p.from}</div><div class="conv-bar-wrap"><div class="conv-bar-fill" style="width:${Math.min(parseFloat(rate),100)}%"></div></div></div>`;
+  });
+  html += '</div>';
+  container.innerHTML = html;
+}
+
+
+
+
+
+// ═══════════════════════════════════════════════════════════════
+// OFFER BY NAME
+// ═══════════════════════════════════════════════════════════════
+const ftOffers = [
+  {name:'Michael Mulvihill',startDate:'1/26',office:'NASH',offerDate:'1/6',signDate:'1/7',level:'4',accepted:true},
+  {name:'Evan Altemus',startDate:'2/2',office:'DAL',offerDate:'1/13',signDate:'1/13',level:'5',accepted:true},
+  {name:'Jeremy Bartlett',startDate:'2/26',office:'ATX',offerDate:'1/16',signDate:'1/20',level:'2',accepted:true},
+  {name:'Frederick Pickard',startDate:'2/9',office:'CHI',offerDate:'1/20',signDate:'',level:'2',accepted:false},
+  {name:'Brock Lopez',startDate:'5/11',office:'FTL',offerDate:'1/21',signDate:'1/23',level:'1',accepted:false},
+  {name:'Jack Dobson',startDate:'2/1',office:'ATX',offerDate:'1/27',signDate:'1/27',level:'2',accepted:true},
+  {name:'Felipe Santos',startDate:'6/1',office:'FTL',offerDate:'2/5',signDate:'',level:'1',accepted:false},
+  {name:'Andrew Daniel',startDate:'6/1',office:'ATL',offerDate:'2/12',signDate:'2/16',level:'1',accepted:true},
+  {name:'Lucas Monaco',startDate:'2/23',office:'FTL',offerDate:'2/13',signDate:'2/13',level:'1',accepted:true},
+  {name:'Andrew Walling',startDate:'2/23',office:'CLT',offerDate:'2/13',signDate:'1/25',level:'3',accepted:true},
+  {name:'Kevin Thornton',startDate:'3/23',office:'ATL',offerDate:'2/17',signDate:'2/19',level:'1',accepted:true},
+  {name:'Santiago Elias',startDate:'6/1',office:'FTL',offerDate:'2/17',signDate:'',level:'1',accepted:false},
+  {name:'Ryan Curran',startDate:'3/9',office:'FTL',offerDate:'2/19',signDate:'',level:'3',accepted:false},
+  {name:'Emmett Reese',startDate:'3/9',office:'L.A.',offerDate:'2/20',signDate:'2/21',level:'2',accepted:true},
+  {name:'Oscar Benitez',startDate:'3/2',office:'CAP',offerDate:'2/13',signDate:'2/13',level:'2',accepted:true},
+  {name:'Vincent Naccarato',startDate:'3/9',office:'CHI',offerDate:'2/26',signDate:'2/26',level:'1',accepted:true},
+  {name:'Samuel Lee',startDate:'8/3',office:'ATL',offerDate:'2/27',signDate:'2/3',level:'1',accepted:true},
+  {name:'Wyatt Miller',startDate:'6/1',office:'FTL',offerDate:'3/17',signDate:'',level:'1',accepted:false},
+  {name:'Adam Mateen',startDate:'3/23',office:'ATL',offerDate:'3/17',signDate:'3/17',level:'3',accepted:true},
+  {name:'Nick Graham',startDate:'6/22',office:'ATX',offerDate:'3/25',signDate:'',level:'1',accepted:false},
+  {name:'Cayla Wolfe',startDate:'5/28',office:'CHS',offerDate:'3/25',signDate:'3/25',level:'2',accepted:true},
+  {name:'Dominic Mongillo',startDate:'5/28',office:'CHS',offerDate:'3/26',signDate:'3/30',level:'2',accepted:true},
+  {name:'Alexander Wolf',startDate:'5/28',office:'CHS',offerDate:'3/27',signDate:'3/30',level:'1',accepted:true},
+  {name:'Devon Fink',startDate:'4/20',office:'FTL',offerDate:'3/26',signDate:'',level:'2',accepted:true},
+  {name:'Ramon Patrick',startDate:'4/6',office:'CLT',offerDate:'3/27',signDate:'',level:'3',accepted:true},
+  {name:'Peter Wenzler',startDate:'4/20',office:'ATX',offerDate:'3/30',signDate:'',level:'5',accepted:false},
+  {name:'Hendrick Hundl',startDate:'6/22',office:'ATX',offerDate:'3/30',signDate:'',level:'1',accepted:false},
+  {name:'Ivan Campos',startDate:'4/20',office:'FTL',offerDate:'4/2',signDate:'4/5',level:'1',accepted:true},
+  {name:'Drew Birdsong',startDate:'8/3',office:'ATL',offerDate:'4/7',signDate:'',level:'2',accepted:null},
+  {name:'Jackson Strauser',startDate:'6/22',office:'ATX',offerDate:'4/7',signDate:'',level:'1',accepted:null},
+];
+
+const internOffers = [
+  {name:'Nicholas Possick',startDate:'6/1',office:'CHI',offerDate:'1/9',signDate:'1/9',level:'Intern'},
+  {name:'Krish Patel',startDate:'6/1',office:'NASH',offerDate:'1/8',signDate:'',level:'Intern'},
+  {name:'Alison Dement',startDate:'6/1',office:'ATX',offerDate:'12/12',signDate:'',level:'Intern'},
+  {name:'Kooper Brown',startDate:'6/1',office:'ATX',offerDate:'1/6',signDate:'',level:'Intern'},
+  {name:'Jake Ryan Pace',startDate:'6/1',office:'L.A.',offerDate:'1/21',signDate:'',level:'Intern'},
+  {name:'Brandon White',startDate:'6/1',office:'CHI',offerDate:'',signDate:'',level:'Intern'},
+  {name:'Mason Sacher',startDate:'6/1',office:'FTL',offerDate:'1/26',signDate:'',level:'Intern'},
+  {name:'Savannah Flemming',startDate:'6/1',office:'ATL',offerDate:'12/26',signDate:'',level:'Intern'},
+  {name:'Braden Merry',startDate:'6/1',office:'CHS',offerDate:'12/05',signDate:'',level:'Intern'},
+  {name:'Max Berkenfield',startDate:'6/1',office:'ATL',offerDate:'11/18',signDate:'',level:'Intern'},
+  {name:'Shelby Long',startDate:'6/1',office:'CHS',offerDate:'11/6',signDate:'',level:'Intern'},
+];
+
+const hires = [
+  {type:'Broker',started:true,name:'Antonio Crudele',office:'FTL',level:'1',startDate:'1/5'},
+  {type:'Broker',started:true,name:'Gabe Gonzalez',office:'FTL',level:'1',startDate:'1/5'},
+  {type:'Broker',started:true,name:'Michael Mulvihill',office:'NASH',level:'4',startDate:'1/12'},
+  {type:'Broker',started:true,name:'Rico Starling',office:'ATX',level:'4',startDate:'1/12'},
+  {type:'Broker',started:true,name:'Blake Marcus',office:'L.A.',level:'3',startDate:'1/20'},
+  {type:'Broker',started:true,name:'Jeremy Bartlett',office:'ATX',level:'2',startDate:'1/26'},
+  {type:'Broker',started:true,name:'Jack Dobson',office:'ATX',level:'2',startDate:'2/2'},
+  {type:'Broker',started:true,name:'Evan Altemus',office:'DAL',level:'4',startDate:'2/2'},
+  {type:'Broker',started:true,name:'Lucas Monaco',office:'FTL',level:'1',startDate:'2/23'},
+  {type:'Broker',started:true,name:'Oscar Benitez',office:'CAP',level:'1',startDate:'3/2'},
+  {type:'Broker',started:true,name:'Andrew Walling',office:'CLT',level:'3',startDate:'3/2'},
+  {type:'Broker',started:true,name:'Vincent Naccarato',office:'CHI',level:'1',startDate:'3/9'},
+  {type:'Broker',started:true,name:'Emmett Reese',office:'L.A.',level:'2',startDate:'3/16'},
+  {type:'Broker',started:true,name:'Adam Mateen',office:'ATL',level:'3',startDate:'3/23'},
+  {type:'Broker',started:true,name:'Kevin Thornton',office:'ATL',level:'1',startDate:'3/23'},
+  {type:'Broker',started:true,name:'Ramon Patrick',office:'CLT',level:'3',startDate:'4/6'},
+  {type:'Broker',started:false,name:'Will Grice',office:'ATL',level:'1',startDate:'7/1'},
+  {type:'Broker',started:false,name:'Devon Fink',office:'FTL',level:'2',startDate:'4/20'},
+  {type:'Broker',started:false,name:'Ivan Campos',office:'FTL',level:'1',startDate:'4/20'},
+  {type:'Broker',started:false,name:'Noah Hofing',office:'FTL',level:'1',startDate:'7/1'},
+  {type:'Broker',started:false,name:'Andrew Daniel',office:'ATL',level:'1',startDate:'6/1'},
+  {type:'Broker',started:false,name:'Jake Summers',office:'ATL',level:'1',startDate:'7/1'},
+  {type:'Broker',started:false,name:'Cade Huggins',office:'L.A.',level:'1',startDate:'7/1'},
+  {type:'Broker',started:false,name:'Cayla Wolfe',office:'CHS',level:'2',startDate:'5/28'},
+  {type:'Broker',started:false,name:'Alexander Wolf',office:'CHS',level:'1',startDate:'5/28'},
+  {type:'Broker',started:false,name:'Dominic Mongillo',office:'CHS',level:'1',startDate:'5/28'},
+  {type:'Broker',started:false,name:'Samuel Lee',office:'ATL',level:'1',startDate:'8/1'},
+];
+
+const terminations = [
+  {type:'Broker',name:'Matt Williams',office:'ATL',startDate:'04/21/2025',termDate:'01/08/2026',level:'3',separation:'Voluntary',reason:''},
+  {type:'Broker',name:'Trey Acklin',office:'ATL',startDate:'10/20/2025',termDate:'01/08/2026',level:'1',separation:'Voluntary',reason:''},
+  {type:'Broker',name:'Ryan Judd',office:'L.A.',startDate:'3/24/2025',termDate:'1/8/2026',level:'4',separation:'Voluntary',reason:'Financial'},
+  {type:'Broker',name:'Ben Rysedorph',office:'ATL',startDate:'01/09/2026',termDate:'01/08/2026',level:'2',separation:'Voluntary',reason:''},
+  {type:'Broker',name:'Sam Ryesdorph',office:'ATL',startDate:'01/09/2026',termDate:'01/08/2026',level:'2',separation:'Voluntary',reason:''},
+  {type:'Broker',name:'Jake Mahone',office:'CHS',startDate:'06/05/2023',termDate:'01/02/2026',level:'1',separation:'Voluntary',reason:''},
+  {type:'Broker',name:'Peter Alexandrian',office:'DC',startDate:'12/1/2025',termDate:'1/15/2026',level:'3',separation:'Voluntary',reason:'Fit into business model'},
+  {type:'Broker',name:'Tim Resuta',office:'ATL',startDate:'10/13/2025',termDate:'01/23/2026',level:'1',separation:'Voluntary',reason:''},
+  {type:'Broker',name:'Peter Glenn',office:'CLT',startDate:'6/30/2025',termDate:'2/27/2026',level:'1',separation:'Voluntary',reason:''},
+  {type:'Broker',name:'Andrew Adam',office:'CLT',startDate:'7/8/2024',termDate:'2/27/2026',level:'3',separation:'Voluntary',reason:''},
+  {type:'Broker',name:'Ethan Kolarevic',office:'CHI',startDate:'10/7/2025',termDate:'2/24/2026',level:'2',separation:'Terminated',reason:''},
+  {type:'Broker',name:'Kevin Egan',office:'PHL',startDate:'7/10/2023',termDate:'3/3/2026',level:'2',separation:'Terminated',reason:''},
+  {type:'Broker',name:'Henry Bellet',office:'L.A.',startDate:'12/9/2024',termDate:'2/24/2026',level:'1',separation:'Terminated',reason:''},
+  {type:'Broker',name:'Mo Filecki',office:'CHI',startDate:'07/08/2024',termDate:'2/6/2026',level:'1',separation:'Voluntary',reason:''},
+  {type:'Broker',name:'Alex Swaleson',office:'L.A.',startDate:'7/11/2022',termDate:'2/24/2026',level:'1',separation:'Terminated',reason:''},
+  {type:'Broker',name:'Zach Passman',office:'CHS',startDate:'4/27/2022',termDate:'2/1/2026',level:'3',separation:'Terminated',reason:'Culture fit'},
+  {type:'Broker',name:'Corey Antonishen',office:'ATX',startDate:'4/1/2026',termDate:'3/31/2026',level:'4',separation:'Terminated',reason:''},
+];
+
+function renderOffers() {
+  const oOpts = officeOptions.map(o=>`<option value="${o}">${o}</option>`).join('');
+  const lOpts = levelOptions.map(o=>`<option value="${o}">${o}</option>`).join('');
+
+  // Full-time table
+  const ftC = document.getElementById('ftOffersTable');
+  const accepted = ftOffers.filter(o=>o.accepted===true).length;
+  const declined = ftOffers.filter(o=>o.accepted===false).length;
+  const pending = ftOffers.filter(o=>o.accepted===null).length;
+  const decided = accepted + declined;
+  let html = `<div style="font-size:0.78rem;color:var(--text-muted);margin-bottom:0.75rem">Total: <strong>${ftOffers.length}</strong> | Accepted: <strong style="color:var(--green)">${accepted}</strong> | Declined: <strong style="color:var(--red)">${declined}</strong> | Pending: <strong>${pending}</strong> | Accept Rate: <strong>${decided>0?((accepted/decided)*100).toFixed(0):'0'}%</strong></div>`;
+  html += '<div class="table-wrap"><table><thead><tr><th>Name</th><th>Office</th><th>Level</th><th>Offer Date</th><th>Sign Date</th><th>Start Date</th><th style="text-align:center">Accepted</th><th style="text-align:center">Declined</th><th></th></tr></thead><tbody>';
+  ftOffers.forEach((o,i) => {
+    html += `<tr>
+      <td style="font-weight:500">${o.name}</td>
+      <td><select class="metric-input" style="width:65px" onchange="ftOffers[${i}].office=this.value">${oOpts.replace('value="'+o.office+'"','value="'+o.office+'" selected')}</select></td>
+      <td><select class="metric-input" style="width:50px" onchange="ftOffers[${i}].level=this.value">${lOpts.replace('value="'+o.level+'"','value="'+o.level+'" selected')}</select></td>
+      <td><input class="metric-input" style="width:60px" value="${o.offerDate}" onchange="ftOffers[${i}].offerDate=this.value"></td>
+      <td><input class="metric-input" style="width:60px" value="${o.signDate||''}" onchange="ftOffers[${i}].signDate=this.value"></td>
+      <td><input class="metric-input" style="width:60px" value="${o.startDate}" onchange="ftOffers[${i}].startDate=this.value"></td>
+      <td style="text-align:center"><input type="checkbox" style="width:16px;height:16px;cursor:pointer;accent-color:var(--green)" ${o.accepted===true?'checked':''} onchange="toggleOfferStatus(${i},'accepted',this.checked)"></td>
+      <td style="text-align:center"><input type="checkbox" style="width:16px;height:16px;cursor:pointer;accent-color:var(--red)" ${o.accepted===false?'checked':''} onchange="toggleOfferStatus(${i},'declined',this.checked)"></td>
+      <td><button class="btn-remove" onclick="removeFTOffer(${i})">✕</button></td></tr>`;
+  });
+  html += '</tbody></table></div>';
+  ftC.innerHTML = html;
+
+  // Intern table
+  const intC = document.getElementById('internOffersTable');
+  let ihtml = `<div style="font-size:0.78rem;color:var(--text-muted);margin-bottom:0.75rem">Total: <strong>${internOffers.length}</strong></div>`;
+  ihtml += '<div class="table-wrap"><table><thead><tr><th>Name</th><th>Office</th><th>Level</th><th>Start Date</th><th>Offer Date</th><th>Sign Date</th><th></th></tr></thead><tbody>';
+  internOffers.forEach((o,i) => {
+    ihtml += `<tr>
+      <td style="font-weight:500">${o.name}</td>
+      <td><select class="metric-input" style="width:65px" onchange="internOffers[${i}].office=this.value">${oOpts.replace('value="'+o.office+'"','value="'+o.office+'" selected')}</select></td>
+      <td>${o.level}</td>
+      <td><input class="metric-input" style="width:60px" value="${o.startDate}" onchange="internOffers[${i}].startDate=this.value"></td>
+      <td><input class="metric-input" style="width:60px" value="${o.offerDate||''}" onchange="internOffers[${i}].offerDate=this.value"></td>
+      <td><input class="metric-input" style="width:60px" value="${o.signDate||''}" onchange="internOffers[${i}].signDate=this.value"></td>
+      <td><button class="btn-remove" onclick="removeInternOffer(${i})">✕</button></td></tr>`;
+  });
+  ihtml += '</tbody></table></div>';
+  intC.innerHTML = ihtml;
+}
+
+function renderHiring() {
+  const oOpts = officeOptions.map(o=>`<option value="${o}">${o}</option>`).join('');
+  const lOpts = levelOptions.map(o=>`<option value="${o}">${o}</option>`).join('');
+
+  // Summary KPIs
+  const summC = document.getElementById('hiringSummaryKPIs');
+  const started = hires.filter(h=>h.started).length;
+  const pending = hires.filter(h=>!h.started).length;
+  const totalHires = hires.length;
+  const totalTerms = terminations.length;
+  const net = started - totalTerms;
+  const netClass = net > 0 ? 'up' : net < 0 ? 'down' : 'flat';
+  const netColor = net > 0 ? 'var(--green)' : net < 0 ? 'var(--red)' : 'var(--amber)';
+
+  let shtml = '<div class="kpi-row" style="margin-bottom:1.5rem">';
+  shtml += `<div class="kpi-card up"><div class="kpi-label">Started</div><div><span class="kpi-value" style="color:var(--green)">${started}</span></div><div class="kpi-sub">employees onboarded</div></div>`;
+  shtml += `<div class="kpi-card flat"><div class="kpi-label">Pending Start</div><div><span class="kpi-value" style="color:var(--gold)">${pending}</span></div><div class="kpi-sub">awaiting start date</div></div>`;
+  shtml += `<div class="kpi-card flat"><div class="kpi-label">Total Hires</div><div><span class="kpi-value">${totalHires}</span></div><div class="kpi-sub">started + pending</div></div>`;
+  shtml += `<div class="kpi-card down"><div class="kpi-label">Terminations</div><div><span class="kpi-value" style="color:var(--red)">${totalTerms}</span></div><div class="kpi-sub">YTD departures</div></div>`;
+  shtml += `<div class="kpi-card ${netClass}" style="border-left:3px solid ${netColor}"><div class="kpi-label">Net Headcount</div><div><span class="kpi-value" style="color:${netColor}">${net > 0 ? '+' : ''}${net}</span></div><div class="kpi-sub">${started} started − ${totalTerms} terms</div></div>`;
+  shtml += '</div>';
+  summC.innerHTML = shtml;
+
+  // Hires table - editable
+  const hC = document.getElementById('hiresTable');
+  let html = '';
+  html += '<div class="table-wrap"><table><thead><tr><th>Name</th><th>Office</th><th>Level</th><th>Start Date</th><th>Status</th><th></th></tr></thead><tbody>';
+  hires.forEach((h,i) => {
+    const statusColor = h.started ? 'var(--green)' : 'var(--gold)';
+    html += `<tr>
+      <td><input class="metric-input" style="width:100%;text-align:left;font-weight:500" value="${h.name}" onchange="hires[${i}].name=this.value"></td>
+      <td><select class="metric-input" style="width:65px" onchange="hires[${i}].office=this.value">${oOpts.replace('value="'+h.office+'"','value="'+h.office+'" selected')}</select></td>
+      <td><select class="metric-input" style="width:50px" onchange="hires[${i}].level=this.value">${lOpts.replace('value="'+h.level+'"','value="'+h.level+'" selected')}</select></td>
+      <td><input class="metric-input" style="width:60px" value="${h.startDate}" onchange="hires[${i}].startDate=this.value"></td>
+      <td><select class="metric-input" style="width:80px;color:${statusColor};font-weight:600" onchange="hires[${i}].started=(this.value==='Started');renderHiring()"><option value="Started" ${h.started?'selected':''}>Started</option><option value="Pending" ${!h.started?'selected':''}>Pending</option></select></td>
+      <td><button class="btn-remove" onclick="removeHire(${i})">✕</button></td></tr>`;
+  });
+  html += '</tbody></table></div>';
+  hC.innerHTML = html;
+
+  // Terminations table
+  const tC = document.getElementById('termsTable');
+  let thtml = '';
+  thtml += '<div class="table-wrap"><table><thead><tr><th>Name</th><th>Office</th><th>Level</th><th>Start Date</th><th>Term Date</th><th>Separation</th><th>Reason</th></tr></thead><tbody>';
+  terminations.forEach(t => {
+    thtml += `<tr><td style="font-weight:500">${t.name}</td><td>${t.office}</td><td>${t.level||'—'}</td><td>${t.startDate}</td><td>${t.termDate}</td><td>${t.separation||'—'}</td><td>${t.reason||'—'}</td></tr>`;
+  });
+  thtml += '</tbody></table></div>';
+  tC.innerHTML = thtml;
+}
+
+const officeOptions = ['ATL','ATX','CLT','CHS','CHI','DAL','D.C.','FTL','L.A.','NASH','PHL','PHX','CAP','HQ'];
+const levelOptions = ['1','2','3','4','5'];
+function optionsHTML(id, opts, placeholder) {
+  return `<select class="metric-input" id="${id}" style="width:100%"><option value="">${placeholder}</option>${opts.map(o=>`<option value="${o}">${o}</option>`).join('')}</select>`;
+}
+
+function addOfferRow(type) {
+  const containerId = type === 'ft' ? 'ftOffersTable' : 'internOffersTable';
+  const container = document.getElementById(containerId);
+  if (container.querySelector('.add-form-row')) return;
+  
+  const table = container.querySelector('tbody');
+  const formRow = document.createElement('tr');
+  formRow.className = 'add-form-row';
+  formRow.style.background = 'var(--gold-dim)';
+  
+  if (type === 'ft') {
+    formRow.innerHTML = `
+      <td><input type="text" class="metric-input" id="af-name" placeholder="Full Name" style="text-align:left;width:100%"></td>
+      <td>${optionsHTML('af-office', officeOptions, 'Office')}</td>
+      <td>${optionsHTML('af-level', levelOptions, 'Level')}</td>
+      <td><input type="text" class="metric-input" id="af-offerdt" placeholder="3/20" style="width:100%"></td>
+      <td><input type="text" class="metric-input" id="af-signdt" placeholder="3/21" style="width:100%"></td>
+      <td><input type="text" class="metric-input" id="af-startdt" placeholder="4/1" style="width:100%"></td>
+      <td style="text-align:center"><input type="checkbox" id="af-acc" style="width:16px;height:16px;cursor:pointer;accent-color:var(--green)"></td>
+      <td style="text-align:center"><input type="checkbox" id="af-dec" style="width:16px;height:16px;cursor:pointer;accent-color:var(--red)"></td>`;
+  } else {
+    formRow.innerHTML = `
+      <td><input type="text" class="metric-input" id="af-name" placeholder="Full Name" style="text-align:left;width:100%"></td>
+      <td>${optionsHTML('af-office', officeOptions, 'Office')}</td>
+      <td><input type="text" class="metric-input" id="af-level" value="Intern" style="width:100%" readonly></td>
+      <td><input type="text" class="metric-input" id="af-startdt" placeholder="6/1" style="width:100%"></td>
+      <td><input type="text" class="metric-input" id="af-offerdt" placeholder="3/20" style="width:100%"></td>
+      <td><input type="text" class="metric-input" id="af-signdt" placeholder="3/21" style="width:100%"></td>`;
+  }
+  
+  const actionCell = document.createElement('td');
+  actionCell.innerHTML = `<button class="btn-save" style="padding:0.3rem 0.6rem;font-size:0.7rem" onclick="saveOfferRow('${type}')">Save</button> <button class="btn-clear" style="padding:0.3rem 0.6rem;font-size:0.7rem" onclick="cancelOfferRow('${type}')">Cancel</button>`;
+  formRow.appendChild(actionCell);
+  
+  table.appendChild(formRow);
+  container.querySelector('#af-name').focus();
+}
+
+function saveOfferRow(type) {
+  const name = document.getElementById('af-name')?.value?.trim();
+  if (!name) return;
+  const office = document.getElementById('af-office')?.value?.trim() || '';
+  const level = document.getElementById('af-level')?.value?.trim() || '';
+  const offerDate = document.getElementById('af-offerdt')?.value?.trim() || '';
+  const signDate = document.getElementById('af-signdt')?.value?.trim() || '';
+  const startDate = document.getElementById('af-startdt')?.value?.trim() || '';
+  
+  if (type === 'ft') {
+    const accChecked = document.getElementById('af-acc')?.checked;
+    const decChecked = document.getElementById('af-dec')?.checked;
+    const accepted = accChecked ? true : decChecked ? false : null;
+    ftOffers.push({name, startDate, office, offerDate, signDate, level, accepted});
+  } else {
+    internOffers.push({name, startDate, office, offerDate, signDate, level: level||'Intern'});
+  }
+  renderOffers();
+}
+
+function cancelOfferRow(type) {
+  const containerId = type === 'ft' ? 'ftOffersTable' : 'internOffersTable';
+  const row = document.getElementById(containerId).querySelector('.add-form-row');
+  if (row) row.remove();
+}
+
+function addHiringRow(type) {
+  const containerId = type === 'hire' ? 'hiresTable' : 'termsTable';
+  const container = document.getElementById(containerId);
+  if (container.querySelector('.add-form-row')) return;
+  
+  const table = container.querySelector('tbody');
+  const formRow = document.createElement('tr');
+  formRow.className = 'add-form-row';
+  formRow.style.background = 'var(--gold-dim)';
+  
+  if (type === 'hire') {
+    formRow.innerHTML = `
+      <td><input type="text" class="metric-input" id="ah-name" placeholder="Full Name" style="text-align:left;width:100%"></td>
+      <td>${optionsHTML('ah-office', officeOptions, 'Office')}</td>
+      <td>${optionsHTML('ah-level', levelOptions, 'Level')}</td>
+      <td><input type="text" class="metric-input" id="ah-startdt" placeholder="3/20" style="width:100%"></td>
+      <td>${optionsHTML('ah-started', ['Started','Pending'], 'Status')}</td>`;
+  } else {
+    formRow.innerHTML = `
+      <td><input type="text" class="metric-input" id="ah-name" placeholder="Full Name" style="text-align:left;width:100%"></td>
+      <td><input type="text" class="metric-input" id="ah-office" placeholder="ATL" style="width:100%"></td>
+      <td><input type="text" class="metric-input" id="ah-level" placeholder="1-5" style="width:100%"></td>
+      <td><input type="text" class="metric-input" id="ah-startdt" placeholder="Start date" style="width:100%"></td>
+      <td><input type="text" class="metric-input" id="ah-termdt" placeholder="Term date" style="width:100%"></td>
+      <td><input type="text" class="metric-input" id="ah-sep" placeholder="Voluntary" style="width:100%"></td>
+      <td><input type="text" class="metric-input" id="ah-reason" placeholder="Reason" style="width:100%"></td>`;
+  }
+  
+  const actionCell = document.createElement('td');
+  actionCell.innerHTML = `<button class="btn-save" style="padding:0.3rem 0.6rem;font-size:0.7rem" onclick="saveHiringRow('${type}')">Save</button> <button class="btn-clear" style="padding:0.3rem 0.6rem;font-size:0.7rem" onclick="cancelHiringRow('${type}')">Cancel</button>`;
+  formRow.appendChild(actionCell);
+  
+  table.appendChild(formRow);
+  container.querySelector('#ah-name').focus();
+}
+
+function saveHiringRow(type) {
+  const name = document.getElementById('ah-name')?.value?.trim();
+  if (!name) return;
+  const office = document.getElementById('ah-office')?.value?.trim() || '';
+  const level = document.getElementById('ah-level')?.value?.trim() || '';
+  const startDate = document.getElementById('ah-startdt')?.value?.trim() || '';
+  
+  if (type === 'hire') {
+    const started = document.getElementById('ah-started')?.value === 'Started';
+    hires.push({type:'Broker', started, name, office, level, startDate});
+  } else {
+    const termDate = document.getElementById('ah-termdt')?.value?.trim() || '';
+    const separation = document.getElementById('ah-sep')?.value?.trim() || '';
+    const reason = document.getElementById('ah-reason')?.value?.trim() || '';
+    terminations.push({type:'Broker', name, office, startDate, termDate, level, separation, reason});
+  }
+  renderHiring();
+}
+
+function cancelHiringRow(type) {
+  const containerId = type === 'hire' ? 'hiresTable' : 'termsTable';
+  const row = document.getElementById(containerId).querySelector('.add-form-row');
+  if (row) row.remove();
+}
+
+function removeFTOffer(idx) { ftOffers.splice(idx, 1); renderOffers(); }
+function removeInternOffer(idx) { internOffers.splice(idx, 1); renderOffers(); }
+function removeHire(idx) { hires.splice(idx, 1); renderHiring(); }
+
+function toggleOfferStatus(idx, type, checked) {
+  if (type === 'accepted') {
+    ftOffers[idx].accepted = checked ? true : null;
+  } else {
+    ftOffers[idx].accepted = checked ? false : null;
+  }
+  renderOffers();
+}
+
+// ═══════════════════════════════════════════════════════════════
+// 2026 OFFICE GOALS
+// ═══════════════════════════════════════════════════════════════
+const officeGoals2026 = {
+  'South West': [
+    {office:'Austin',hires:10,terms:7,net:3},
+    {office:'Los Angeles',hires:10,terms:4,net:6},
+    {office:'Dallas',hires:5,terms:1,net:4},
+    {office:'Philadelphia',hires:10,terms:4,net:6},
+  ],
+  'South East': [
+    {office:'Ft Lauderdale',hires:12,terms:7,net:5},
+    {office:'Charlotte',hires:9,terms:4,net:5},
+    {office:'Atlanta',hires:12,terms:6,net:6},
+    {office:'Nashville',hires:7,terms:3,net:4},
+  ],
+  'Other Offices': [
+    {office:'Cap Mark',hires:6,terms:3,net:3},
+    {office:'Chicago',hires:9,terms:4,net:5},
+    {office:'D.C.',hires:5,terms:2,net:3},
+    {office:'Charleston',hires:6,terms:2,net:4},
+  ],
+  'New Office': [
+    {office:'New Office',hires:4,terms:0,net:4},
+  ]
+};
+
+const hiringTracker = [
+  {office:'Atlanta',startQtr:24,netGoal:27,current:19,gap:-8,eoyTarget:31},
+  {office:'Austin',startQtr:30,netGoal:35,current:32,gap:-3,eoyTarget:35},
+  {office:'Capital Markets',startQtr:3,netGoal:5,current:3,gap:-2,eoyTarget:6},
+  {office:'Charleston',startQtr:16,netGoal:23,current:16,gap:-7,eoyTarget:20},
+  {office:'Charlotte',startQtr:6,netGoal:14,current:6,gap:-8,eoyTarget:11},
+  {office:'Chicago',startQtr:7,netGoal:11,current:7,gap:-4,eoyTarget:12},
+  {office:'D.C.',startQtr:3,netGoal:5,current:2,gap:-3,eoyTarget:8},
+  {office:'Fort Lauderdale',startQtr:15,netGoal:21,current:17,gap:-4,eoyTarget:20},
+  {office:'Los Angeles',startQtr:14,netGoal:20,current:14,gap:-6,eoyTarget:20},
+  {office:'Nashville',startQtr:7,netGoal:14,current:7,gap:-7,eoyTarget:12},
+  {office:'Philadelphia',startQtr:9,netGoal:12,current:8,gap:-4,eoyTarget:15},
+  {office:'Phoenix',startQtr:0,netGoal:0,current:0,gap:0,eoyTarget:4},
+];
+
+function renderGoals() {
+  const container = document.getElementById('goalsContent');
+  let html = '';
+
+  // Totals
+  let totalHires=0, totalTerms=0, totalNet=0;
+  Object.values(officeGoals2026).forEach(region => region.forEach(o => {
+    totalHires+=o.hires; totalTerms+=o.terms; totalNet+=o.net;
+  }));
+
+  // KPIs
+  html += '<div class="kpi-row" style="margin-bottom:1.5rem">';
+  html += `<div class="kpi-card flat"><div class="kpi-label">2026 Hire Goal</div><div><span class="kpi-value">${totalHires}</span></div><div class="kpi-sub">across all offices</div></div>`;
+  html += `<div class="kpi-card down"><div class="kpi-label">Projected Terminations</div><div><span class="kpi-value" style="color:var(--red)">${totalTerms}</span></div></div>`;
+  html += `<div class="kpi-card up"><div class="kpi-label">Net Hire Goal</div><div><span class="kpi-value" style="color:var(--green)">${totalNet}</span></div></div>`;
+  html += '</div>';
+
+  // Hiring Tracker (moved to top)
+  html += '<div class="section-title">Hiring Tracker — Progress to Goal</div>';
+  html += '<div class="table-wrap"><table><thead><tr><th>Office</th><th class="num">Start of Qtr</th><th class="num">Net Goal</th><th class="num">Current</th><th class="num">Gap to Goal</th><th class="num">EOY Target</th><th>Progress</th></tr></thead><tbody>';
+  hiringTracker.forEach(o => {
+    const pct = o.netGoal > 0 ? Math.min((o.current / o.netGoal) * 100, 100).toFixed(0) : (o.current > 0 ? 100 : 0);
+    const gapColor = o.gap >= 0 ? 'var(--green)' : 'var(--red)';
+    html += `<tr><td style="font-weight:500">${o.office}</td><td class="num">${o.startQtr}</td><td class="num">${o.netGoal}</td><td class="num" style="font-weight:700">${o.current}</td><td class="num" style="color:${gapColor};font-weight:700">${o.gap}</td><td class="num">${o.eoyTarget}</td>`;
+    html += `<td><div style="display:flex;align-items:center;gap:0.5rem"><div style="flex:1;height:8px;background:var(--surface-2);border-radius:4px;overflow:hidden"><div style="height:100%;width:${pct}%;background:${o.gap>=0?'var(--green)':'var(--gold)'};border-radius:4px"></div></div><span style="font-size:0.7rem;font-weight:600;color:var(--text-muted);min-width:30px">${pct}%</span></div></td></tr>`;
+  });
+  const totStart=hiringTracker.reduce((s,o)=>s+o.startQtr,0), totGoal=hiringTracker.reduce((s,o)=>s+o.netGoal,0), totCur=hiringTracker.reduce((s,o)=>s+o.current,0), totGap=hiringTracker.reduce((s,o)=>s+o.gap,0), totEOY=hiringTracker.reduce((s,o)=>s+o.eoyTarget,0);
+  html += `<tr class="summary-row"><td>Total</td><td class="num">${totStart}</td><td class="num">${totGoal}</td><td class="num">${totCur}</td><td class="num" style="color:${totGap>=0?'var(--green)':'var(--red)'}">${totGap}</td><td class="num">${totEOY}</td><td></td></tr>`;
+  html += '</tbody></table></div>';
+
+  // Region tables
+  html += '<div class="section-title" style="margin-top:2rem">2026 Office Goals by Region</div>';
+  Object.entries(officeGoals2026).forEach(([region, offices]) => {
+    html += `<div style="margin-bottom:1.5rem"><div style="font-size:0.85rem;font-weight:700;color:var(--accent);margin-bottom:0.5rem">${region}</div>`;
+    html += '<div class="table-wrap"><table><thead><tr><th>Office</th><th class="num">2026 Hires</th><th class="num">2026 Terminations</th><th class="num">2026 Net Hires</th></tr></thead><tbody>';
+    let rH=0,rT=0,rN=0;
+    offices.forEach(o => {
+      rH+=o.hires; rT+=o.terms; rN+=o.net;
+      html += `<tr><td style="font-weight:500">${o.office}</td><td class="num">${o.hires}</td><td class="num">${o.terms}</td><td class="num" style="font-weight:700">${o.net}</td></tr>`;
+    });
+    html += `<tr class="summary-row"><td>${region} Total</td><td class="num">${rH}</td><td class="num">${rT}</td><td class="num">${rN}</td></tr>`;
+    html += '</tbody></table></div></div>';
+  });
+
+  // Grand total row
+  html += `<div style="background:var(--accent-dim);border:1px solid var(--border);border-radius:8px;padding:0.75rem 1rem;display:flex;justify-content:space-between;font-size:0.82rem;font-weight:700;margin-bottom:2rem"><span>Total</span><span>Hires: ${totalHires} &nbsp;|&nbsp; Terminations: ${totalTerms} &nbsp;|&nbsp; Net: ${totalNet}</span></div>`;
+
+  container.innerHTML = html;
+}
+
+// ─── WEEKLY SUMMARY ───
+function renderWeeklySummary() {
+  const container=document.getElementById('weeklySummary');
+  const lwRaw=getLWRaw(),twRaw=getTWRaw();
+  const lwAll=sumFields(lwRaw),twAll=sumFields(twRaw);
+  const lwT=totalOf(lwAll),twT=totalOf(twAll);
+  const allMarkets=getAllMarkets();
+  const marketStats=[];
+  allMarkets.forEach(m=>{const lw=lwRaw.filter(r=>r.market===m),tw=twRaw.filter(r=>r.market===m);const lwV=sumFields(lw),twV=sumFields(tw);const lwTot=totalOf(lwV),twTot=totalOf(twV);marketStats.push({name:m,lw:lwTot,tw:twTot,d:twTot-lwTot,lwOffer:lwV[6],twOffer:twV[6],lwIP:lwV[5],twIP:twV[5],lwPS:lwV[1],twPS:twV[1]});});
+  const levelStats=[];
+  allRoles.forEach(r=>{const lw=lwRaw.filter(d=>d.level===r),tw=twRaw.filter(d=>d.level===r);const lwV=sumFields(lw),twV=sumFields(tw);levelStats.push({name:r,lw:totalOf(lwV),tw:totalOf(twV),d:totalOf(twV)-totalOf(lwV),twOffer:twV[6],twIP:twV[5]});});
+  const vpLW=lwRaw.filter(r=>r.level==='VP Investment Sales Advisor'),vpTW=twRaw.filter(r=>r.level==='VP Investment Sales Advisor');
+  const vpOfLW=vpLW.reduce((s,r)=>s+r.of,0),vpOfTW=vpTW.reduce((s,r)=>s+r.of,0);
+
+  const highlights=[],opportunities=[];
+  const pctChange=lwT>0?((twT-lwT)/lwT*100).toFixed(1):0;
+  if(twT>lwT) highlights.push(`Total pipeline grew <span class="metric up">+${twT-lwT}</span> candidates (${lwT} → ${twT}), a <span class="metric up">+${pctChange}%</span> increase.`);
+  if(twT<lwT) highlights.push(`Total pipeline is <span class="metric">${twT}</span> candidates (from ${lwT}), a change of <span class="metric down">${twT-lwT}</span>.`);
+  const topGrowth=[...marketStats].sort((a,b)=>b.d-a.d).filter(m=>m.d>0).slice(0,3);
+  if(topGrowth.length>0) highlights.push(`Fastest growing markets: ${topGrowth.map(m=>`<strong>${m.name}</strong> <span class="metric up">+${m.d}</span>`).join(', ')}.`);
+  if(twAll[6]>lwAll[6]) highlights.push(`Offers extended increased to <span class="metric up">${twAll[6]}</span> (from ${lwAll[6]}), up <span class="metric up">+${twAll[6]-lwAll[6]}</span>.`);
+  if(twAll[5]>lwAll[5]) highlights.push(`In-person interviews jumped to <span class="metric up">${twAll[5]}</span> (from ${lwAll[5]}), a <span class="metric up">+${((twAll[5]-lwAll[5])/lwAll[5]*100).toFixed(0)}%</span> increase.`);
+  if(vpOfTW>vpOfLW) highlights.push(`VP-level offers moved from <span class="muted">${vpOfLW}</span> to <span class="metric up">${vpOfTW}</span>.`);
+  if(twAll[2]>lwAll[2]) highlights.push(`HM screens up to <span class="metric up">${twAll[2]}</span> (from ${lwAll[2]}), candidates advancing through funnel.`);
+
+  const declining=[...marketStats].sort((a,b)=>a.d-b.d).filter(m=>m.d<0);
+  if(declining.length>0) opportunities.push(`Pipeline declined in ${declining.map(m=>`<strong>${m.name}</strong> <span class="metric down">${m.d}</span>`).join(', ')}.`);
+  if(twAll[1]<lwAll[1]) opportunities.push(`Phone screens dropped from ${lwAll[1]} to <span class="metric down">${twAll[1]}</span> (<span class="metric down">${twAll[1]-lwAll[1]}</span>). May signal a top-of-funnel sourcing gap.`);
+  const noLate=marketStats.filter(m=>m.twIP===0&&m.twOffer===0&&m.tw>=10);
+  if(noLate.length>0) opportunities.push(`${noLate.map(m=>`<strong>${m.name}</strong> (${m.tw})`).join(', ')} — active pipeline but no in-person or offers.`);
+  if(opportunities.length===0) opportunities.push('No major concerns this week. Pipeline is progressing well.');
+
+  let html='<div class="section-title">Pipeline Overview</div><div class="kpi-row">';
+  const totalD=twT-lwT;
+  html+=`<div class="kpi-card ${dc(totalD)}"><div class="kpi-label">Total Pipeline</div><div><span class="kpi-value">${twT}</span><span class="kpi-change ${dc(totalD)}">${da(totalD)} ${dt(totalD)}</span></div><div class="kpi-sub">from ${lwT}</div></div>`;
+  [0,1,2,5,6].forEach(i=>{const sd=twAll[i]-lwAll[i];const spct=lwAll[i]>0?' ('+(sd>0?'+':'')+((sd/lwAll[i])*100).toFixed(0)+'%)':'';html+=`<div class="kpi-card ${dc(sd)}"><div class="kpi-label">${stageLabels[i]}</div><div><span class="kpi-value">${twAll[i]}</span><span class="kpi-change ${dc(sd)}">${da(sd)} ${dt(sd)}</span></div><div class="kpi-sub">from ${lwAll[i]}${spct}</div></div>`;});
+  const vd=vpOfTW-vpOfLW;
+  html+=`<div class="kpi-card ${dc(vd)}" style="border-left:3px solid var(--gold)"><div class="kpi-label">VP Offers</div><div><span class="kpi-value">${vpOfTW}</span><span class="kpi-change ${dc(vd)}">${da(vd)} ${dt(vd)}</span></div><div class="kpi-sub">from ${vpOfLW}</div></div></div>`;
+  html+='<div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-top:1.5rem">';
+  html+=`<div class="summary-card highlights"><div class="summary-card-title"><span class="icon">★</span> Weekly Highlights</div><ul class="summary-list">${highlights.map(h=>`<li>${h}</li>`).join('')}</ul></div>`;
+  html+=`<div class="summary-card opportunities"><div class="summary-card-title"><span class="icon">◎</span> Areas of Opportunity</div><ul class="summary-list">${opportunities.map(o=>`<li>${o}</li>`).join('')}</ul></div></div>`;
+  container.innerHTML=html;
+}
+
+// ═══════════════════════════════════════════════════════════════
+// DATA PASTE PARSER
+// ═══════════════════════════════════════════════════════════════
+function parsePastedData(text) {
+  const lines = text.trim().split('\n').filter(l => l.trim());
+  const results = [];
+  // Detect column order and count from header row
+  let exBeforeHM = false;
+  let hasOfferDiscovery = false;
+  for (const line of lines) {
+    const lower = line.toLowerCase();
+    if (lower.includes('executive') && lower.includes('hiring manager')) {
+      const exIdx = lower.indexOf('executive');
+      const hmIdx = lower.indexOf('hiring manager');
+      if (exIdx < hmIdx) exBeforeHM = true;
+    }
+    if (lower.includes('offer discovery')) hasOfferDiscovery = true;
+    if (lower.includes('phone screen') || lower.includes('application review')) break;
+  }
+  for (const line of lines) {
+    const cols = line.split('\t').map(c => c.trim());
+    if (cols.length < 9) continue;
+    let job, office, stageStart;
+    if (cols.length >= 11 && !isNaN(parseInt(cols[1]))) {
+      job = cols[0]; office = cols[3]; stageStart = 4;
+    } else {
+      job = cols[0]; office = cols[1]; stageStart = 2;
+    }
+    if (job.toLowerCase() === 'job' || job.toLowerCase().includes('report') || job.toLowerCase().includes('filter') || job.toLowerCase() === 'total') continue;
+    if (!job.match(/advisor|capital/i)) continue;
+
+    // Parse stage values based on detected format
+    // Standard 7 cols: AR, PS, HM, EX, PI, IP, OF
+    // Swapped 7 cols:  AR, PS, EX, HM, PI, IP, OF
+    // With Offer Discovery (8 cols): AR, PS, EX, HM, PI, IP, OfferDisc, OF
+    const numCols = hasOfferDiscovery ? 8 : 7;
+    const sv = [];
+    for (let i = stageStart; i < stageStart + numCols; i++) {
+      sv.push(parseInt(cols[i]) || 0);
+    }
+    let ar=sv[0], ps=sv[1], hm, ex, pi, ip, of;
+    if (exBeforeHM) { ex=sv[2]; hm=sv[3]; } else { hm=sv[2]; ex=sv[3]; }
+    pi=sv[4]; ip=sv[5];
+    of = hasOfferDiscovery ? sv[7] : sv[6]; // skip Offer Discovery col
+
+    let level = 'Other';
+    if (/vice president/i.test(job)) level = 'VP Investment Sales Advisor';
+    else if (/senior/i.test(job)) level = 'Senior Investment Sales Advisor';
+    else if (/capital markets/i.test(job)) level = 'Capital Markets Advisor';
+    else level = 'Investment Sales Advisor';
+    const parts = job.split(' - ');
+    let market = parts.length > 1 ? parts[parts.length-1].trim() : (/orlando/i.test(job) ? 'Orlando' : office.split(',')[0].trim());
+    if (market === 'Philadephia') market = 'Philadelphia';
+    if (market === 'Investment Sales Advisor') market = 'Orlando';
+    results.push({level, market, ar, ps, hm, ex, pi, ip, of});
+  }
+  return results;
+}
+
+// ═══════════════════════════════════════════════════════════════
+// DATA MANAGER MODAL
+// ═══════════════════════════════════════════════════════════════
+const modal = document.getElementById('modalOverlay');
+document.getElementById('manageBtn').onclick = () => { modal.classList.add('show'); renderWeekList(); };
+document.getElementById('closeModal').onclick = () => modal.classList.remove('show');
+document.getElementById('closeModal2').onclick = () => modal.classList.remove('show');
+modal.onclick = (e) => { if (e.target === modal) modal.classList.remove('show'); };
+
+document.querySelectorAll('.modal-tab').forEach(t => {
+  t.onclick = () => {
+    document.querySelectorAll('.modal-tab').forEach(x => x.classList.remove('active'));
+    document.querySelectorAll('.modal-panel').forEach(x => x.classList.remove('active'));
+    t.classList.add('active');
+    document.getElementById('mtab-' + t.dataset.mtab).classList.add('active');
+  };
+});
+
+document.getElementById('addWeekBtn').onclick = () => {
+  const label = document.getElementById('weekLabel').value.trim();
+  const text = document.getElementById('pasteArea').value.trim();
+  const msg = document.getElementById('addMsg');
+  if (!label) { msg.className = 'modal-msg error'; msg.textContent = 'Please enter a week label.'; return; }
+  if (!text) { msg.className = 'modal-msg error'; msg.textContent = 'Please paste pipeline data.'; return; }
+  const parsed = parsePastedData(text);
+  if (parsed.length === 0) { msg.className = 'modal-msg error'; msg.textContent = 'Could not parse any data. Check the format and try again.'; return; }
+  weeklyData[label] = { pipeline: parsed, callMetrics: {} };
+  selectedTW = label;
+  // Set LW to previous week if available
+  const keys = getWeekKeys();
+  if (keys.length >= 2) selectedLW = keys[keys.length - 2];
+  msg.className = 'modal-msg success'; msg.textContent = `Added "${label}" with ${parsed.length} rows. Dashboard updated!`;
+  document.getElementById('weekLabel').value = '';
+  document.getElementById('pasteArea').value = '';
+  buildWeekSelectors();
+  refreshAll();
+};
+
+function renderWeekList() {
+  const container = document.getElementById('weekList');
+  const keys = getWeekKeys();
+  container.innerHTML = keys.map(k => {
+    const count = weeklyData[k].pipeline.length;
+    const hasCM = Object.keys(weeklyData[k].callMetrics || {}).length > 0;
+    return `<div class="week-list-item"><div><span class="wl-label">${k}</span> <span class="wl-count">(${count} jobs${hasCM ? ', call metrics' : ''})</span></div>${keys.length > 2 ? `<button class="btn-danger" onclick="deleteWeek('${k}')">Delete</button>` : ''}</div>`;
+  }).join('');
+}
+
+function deleteWeek(key) {
+  if (getWeekKeys().length <= 2) return;
+  delete weeklyData[key];
+  const keys = getWeekKeys();
+  selectedLW = keys[0]; selectedTW = keys[keys.length - 1];
+  buildWeekSelectors(); refreshAll(); renderWeekList();
+  document.getElementById('histMsg').className = 'modal-msg success';
+  document.getElementById('histMsg').textContent = `Deleted "${key}".`;
+}
+
+// ═══════════════════════════════════════════════════════════════
+// REFRESH ALL VIEWS
+// ═══════════════════════════════════════════════════════════════
+function refreshAll() {
+  buildOfficeFilters();
+  renderRoleView();
+  renderOfficeView();
+  renderRecruiterView();
+  renderOffers();
+  renderHiring();
+  renderGoals();
+  renderWeeklySummary();
+}
+
+// ─── VIEW TOGGLE ───
+document.querySelectorAll('.view-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.view-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.view-panel').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('view-' + btn.dataset.view).classList.add('active');
+  });
+});
+
+// ═══════════════════════════════════════════════════════════════
+// GOOGLE SHEETS CSV LOADER
+// ═══════════════════════════════════════════════════════════════
+function parseCSVLine(line) {
+  const result = []; let current = ''; let inQuotes = false;
+  for (let i = 0; i < line.length; i++) {
+    if (line[i] === '"') { inQuotes = !inQuotes; }
+    else if (line[i] === ',' && !inQuotes) { result.push(current.trim()); current = ''; }
+    else { current += line[i]; }
+  }
+  result.push(current.trim());
+  return result;
+}
+
+function classifyLevel(job) {
+  if (/vice president/i.test(job)) return 'VP Investment Sales Advisor';
+  if (/senior/i.test(job)) return 'Senior Investment Sales Advisor';
+  if (/capital markets/i.test(job)) return 'Capital Markets Advisor';
+  return 'Investment Sales Advisor';
+}
+
+function extractMarket(job, office) {
+  const parts = job.split(' - ');
+  if (parts.length > 1) return parts[parts.length-1].trim();
+  if (/orlando/i.test(job)) return 'Orlando';
+  return (office || '').split(',')[0].trim();
+}
+
+async function loadFromGoogleSheets() {
+  let loaded = false;
+
+  // Load pipeline data
+  if (SHEET_CONFIG.pipelineCSV) {
+    try {
+      const resp = await fetch(SHEET_CONFIG.pipelineCSV);
+      const text = await resp.text();
+      const lines = text.split('\n').filter(l => l.trim());
+      if (lines.length > 1) {
+        // Clear hardcoded data
+        Object.keys(weeklyData).forEach(k => delete weeklyData[k]);
+        
+        for (let i = 1; i < lines.length; i++) {
+          const cols = parseCSVLine(lines[i]);
+          if (cols.length < 12) continue;
+          const week = cols[0];
+          const job = cols[1];
+          if (!job || !job.match(/advisor|capital/i)) continue;
+          
+          const level = cols[3] || classifyLevel(job);
+          let market = cols[4] || extractMarket(job, cols[2]);
+          if (market === 'Philadephia') market = 'Philadelphia';
+          
+          const sv = [5,6,7,8,9,10,11].map(c => parseInt(cols[c]) || 0);
+          
+          if (!weeklyData[week]) weeklyData[week] = { pipeline: [], callMetrics: {} };
+          weeklyData[week].pipeline.push({
+            level, market, ar:sv[0], ps:sv[1], hm:sv[2], ex:sv[3], pi:sv[4], ip:sv[5], of:sv[6]
+          });
+        }
+        loaded = true;
+      }
+    } catch(e) { console.log('Pipeline CSV load failed, using hardcoded data:', e); }
+  }
+
+  // Load call metrics
+  if (SHEET_CONFIG.callMetricsCSV) {
+    try {
+      const resp = await fetch(SHEET_CONFIG.callMetricsCSV);
+      const text = await resp.text();
+      const lines = text.split('\n').filter(l => l.trim());
+      if (lines.length > 1) {
+        for (let i = 1; i < lines.length; i++) {
+          const cols = parseCSVLine(lines[i]);
+          if (cols.length < 7) continue;
+          const week = cols[0], name = cols[1];
+          if (!week || !name) continue;
+          if (!weeklyData[week]) weeklyData[week] = { pipeline: [], callMetrics: {} };
+          weeklyData[week].callMetrics[name] = {
+            psIn: parseInt(cols[2])||0, psOut: parseInt(cols[3])||0,
+            dials: parseInt(cols[4])||0, linkedin: parseInt(cols[5])||0,
+            meetings: parseInt(cols[6])||0
+          };
+        }
+      }
+    } catch(e) { console.log('Call Metrics CSV load failed:', e); }
+  }
+
+  return loaded;
+}
+
+// ─── INIT ───
+async function init() {
+  await loadFromGoogleSheets();
+  
+  // Set defaults to most recent weeks
+  const keys = getWeekKeys();
+  if (keys.length >= 2) {
+    selectedLW = keys[keys.length - 2];
+    selectedTW = keys[keys.length - 1];
+  } else if (keys.length === 1) {
+    selectedLW = keys[0];
+    selectedTW = keys[0];
+  }
+  
+  buildWeekSelectors();
+  buildRoleFilters();
+  buildOfficeFilters();
+  buildRecruiterFilters();
+  renderRoleView();
+  renderOfficeView();
+  renderRecruiterView();
+  renderOffers();
+  renderHiring();
+  renderGoals();
+  renderWeeklySummary();
+}
+init();
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+document.getElementById('exportBtn').addEventListener('click', function() {
+  const wb = XLSX.utils.book_new();
+  const sKeys=['Application Review','Phone Screen','HM Phone Screen','Exec Phone Interview','Send PI Assessments','In-Person','Offer'];
+  const fMap=['ar','ps','hm','ex','pi','ip','of'];
+  const lwRaw=getLWRaw(),twRaw=getTWRaw(),allMarkets=getAllMarkets();
+  const pipeRows=[[' Job','Office','Stage',selectedLW,selectedTW,'Change']];
+  const allJobs=[...new Set(lwRaw.concat(twRaw).map(r=>r.level+' - '+r.market))].sort();
+  allJobs.forEach(key=>{const[level,market]=[key.substring(0,key.lastIndexOf(' - ')),key.substring(key.lastIndexOf(' - ')+3)];const lwM=lwRaw.filter(r=>r.level===level&&r.market===market),twM=twRaw.filter(r=>r.level===level&&r.market===market);const lwV=fMap.map(f=>lwM.reduce((s,r)=>s+r[f],0)),twV=fMap.map(f=>twM.reduce((s,r)=>s+r[f],0));sKeys.forEach((stage,i)=>{pipeRows.push([level,market,stage,lwV[i],twV[i],twV[i]-lwV[i]]);});const lwTT=lwV.reduce((a,b)=>a+b,0),twTT=twV.reduce((a,b)=>a+b,0);pipeRows.push([level,market,'TOTAL',lwTT,twTT,twTT-lwTT]);});
+  const ws1=XLSX.utils.aoa_to_sheet(pipeRows);ws1['!cols']=[{wch:35},{wch:18},{wch:22},{wch:12},{wch:12},{wch:10}];XLSX.utils.book_append_sheet(wb,ws1,'Pipeline by Job');
+  XLSX.writeFile(wb,`SIG_Pipeline_WoW_${selectedTW.replace(/[, ]+/g,'_')}.xlsx`);
+});
+</script>
+</body>
+</html>
